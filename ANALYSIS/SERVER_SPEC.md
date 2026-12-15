@@ -972,3 +972,60 @@ Offset  Value
 ```
 
 **For server**: replicate the `sub_15A9780` init pattern when sending (use same SendOptions struct, priority range 2–3, reliable flag = 1).
+
+---
+
+## Appendix M — ProudC2S handshake call sequence (64001–64019)
+
+From `sub_15F2780` (the connect-thread), the handshake sequence on a fresh connection:
+
+### Initial call (Emergency log client lifecycle — separate from main C2S)
+1. `CreateToCEmergencyLogClient` (sub_1619D60) — EmergencyC2S ctor
+2. `sub_161A200(v3, v10, v11, v12)` — start connecting/init
+3. `while (sub_1619BB0(v3) != 3) sub_1619F90(v3)` — poll until state == 3 (connected)
+4. `(*(*v3 + 24))(v3, 1)` — send disconnect/finalize handshake
+
+### Main C2S handshake (simplified) — observed in `sub_15E7110` (64001) and related
+
+From the Proxy structure, the call order is via the IRmiProxy vtable (+12) which calls `sub_15A9F00` then HLA/TCP send (+20).
+
+### C2S Proxy state machine
+
+| State | Comment |
+|-------|---------|
+| -1 | Init / unused |
+| 0 | Idle |
+| 1 | Connecting (sub_15DF5B0 returns 0) |
+| 2 | Should be "connected" (sub_15DF5B0 returns 1) |
+| 3 | Polling → handshake complete |
+
+### Implementation implication
+
+On the server, when a C2S-handshake RMI arrives:
+1. Read 2-byte RMI ID
+2. Parse per-RMI schema (640-series) or game-level (PCG/PCM/PCL/CWC2CR)
+3. Validate state (if required)
+4. Send response (host-only for handshake acks — return 0; or game-logic response)
+
+### Emergency log client lifecycle — full detail
+
+`sub_15F2780` (called when client connects):
+
+```
+v3 = sub_1619D60(v1);          // ctor (EmergencyC2S Proxy ctor)
+...
+sub_161A200(v3, v10, v11, v12); // init connection/handshake (oneshot)
+while (sub_1619BB0(v3) != 3)   // poll state
+    sub_1619F90(v3);           // pump handshake progress
+(*(*v3 + 24))(v3, 1);          // disconnect/finalize
+```
+
+The ProudC2S finalizer `sub_1619B50` sets `*(this+13) = 2` (state). Each call to `sub_1619B50` = 2-byte send (emergency ack).
+
+**State meaning (Emergency log)**:
+- state 0 = init
+- state 1 = connecting
+- state 2 = connected, ready (sub_1619B50 sets state = 2)
+- state 3 = done (sub_1619F90 returns state == 3 when complete)
+
+The emergency log client is a separate, separate from the main CCWCNetGame/CCWCNetLogin/CCWCNetRelayRoom, and is intended to silently log game state and send crash reports to the server without troubling the user.
