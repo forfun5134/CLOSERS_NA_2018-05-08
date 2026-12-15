@@ -790,7 +790,9 @@ The C2C Stub overrides (4/4) are Proud::CNetClientImpl::C2CStub::sub_15F8B00-sty
 
 ### ProudC2C Stub overrides
 
-8/8? Actually: ProudC2C stub has 8 handlers spanning 65001-65004 (2 overloads each). Override count not verified — needed for completeness.
+ProudC2C::Stub has **4 handler methods** (sub_15D6060 / sub_15D6070 / sub_15D6080 / sub_15D6090), ALL `return 0` (default — ack but no forward). The Stub ctor (sub_15D6040) sets all virtual callbacks to NULL — no actual overrides in this client build.
+
+**Server-side**: accept 65001-65004 RMIs, return 0 (the client's Stub never forwards — the client does NOT send Stub replies beyond a default ack).
 
 ---
 
