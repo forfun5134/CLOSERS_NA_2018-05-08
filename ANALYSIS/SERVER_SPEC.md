@@ -663,17 +663,18 @@ For the server, implementing **simple TCP** (port 1231) with the CByteBuffer pay
 | Item | Status |
 |------|--------|
 | PCG Stub override base | ✔ verified — base 0x820370 step 0x10 |
+| CCWCNetGame overrides | ✔ verified — 104 distinct CCWCNetGame::sub_* methods (binary-verified 104 non-default handlers + 842 default Stub handlers return 0) |
 | PCG Stub override count (519/890) | ✔ binary-verified |
 | PCG Proxy schema table | ✔ mapped (882/890 writers; shape summary in PCG_WRITER_SHAPES.tsv); 11 RMIs fully verified (2001/2002/2004/2006/2008/2009/2012/2013/2014/2015) |
 | PCL Stub schema table | ✔ fully verified — 30 RMIs (9001-9030) + the 12 overrides |
 | PCL handler pattern | ✔ fully verified — log + state check + sub-manager call |
 | PCM Stub schema table | ✔ partially verified — 6001-6033 |
 | PCM handler pattern | ✔ verified (18 overrides; 0/33 in messenger) |
-| CWC2CR schema table | ✔ verified (5001 sub_F0B570 40B outer element with nested EEF6E0 sub-elements; 5002/5004 = 56B EEF7A0 elements; 5023 = 40B EEF6E0 elements; 5010 = strings + struct + float; 5020 = int64 + string + int32 array) |
+| CWC2CR schema table | ✔ verified (5001 = int64 + count + N×40B outer element using nested EEF6E0; 5002/5004 = count + N×56B element (EEF7A0), identical; 5023 = count + N×40B element (EEF6E0); 5010 = string1 + string2 + F31440 (struct list, 96-byte elements) + int32 (COERCE_INT); 5020 = string + int32 + count1 + N×int32 + count2 + M×int32) |
 | ProudC2S handshake schemas | ✔ fully verified — 64001-64019 (wire format: 2-byte RMI ID + schema payload; no outer header) |
 | EmergencyC2S handshake schemas | ✔ verified — 701-706 |
 | Wire framing (ProudNet HLA) | ✔ verified — no outer magic header; CMessage = [2B RMI ID][payload]; SendOptions = byte-typed buffer (≥65B); WSASendTo via vtable idx+20; sub_169BAF0 dispatches UDP fragmentation |
-| PCG 2001-2890 handler semantics | ❌ mostly unverified (8 empty-payload host-only RMIs mapped; 882 schema writers mapped; 519 game-logic overrides not catalogued) |
+| PCG 2001-2890 handler semantics | 🟡 104/890 overrides fully mapped (log id + state validation + sub-manager forward pattern); remaining handlers default to return 0; 8 empty-payload host-only RMIs (2003/2075/2199/2207/2208/2388/2390/2495) use Stub::sub_* default |
 | PCG wire-level payload schemas | ✔ mapped shape-by-RMI (882 shape summaries in ANALYSIS/PCG_WRITER_SHAPES.tsv); 11 RMIs fully verified |
 
 ---
