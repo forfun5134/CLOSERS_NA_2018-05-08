@@ -675,3 +675,119 @@ For the server, implementing **simple TCP** (port 1231) with the CByteBuffer pay
 | Wire framing (ProudNet HLA) | ❌ NOT VERIFIED — actual wire format is opaque |
 | PCG 2001-2890 handler semantics | ❌ mostly unverified |
 | PCG wire-level payload schemas | ❌ mostly unverified (only 5 verified) |
+
+---
+
+## Appendix G — PCM Proxy schema details (verified via sub_EFCxxx / sub_F14890 / sub_F14AC0 / sub_F14B20)
+
+| RMI ID | Proxy method | Writer | Schema (in order) |
+|--------|--------------|--------|-------------------|
+| 6001 | sub_880440/880510 | sub_EFBFC0 | string (a2) + string (a5) |
+| 6002 | sub_8805E0/8806B0 | sub_F14890 | int32 + int32-array + string |
+| 6003 | sub_880780/880850 | sub_EFC030 | 1 byte (unsigned __int8) |
+| 6004 | sub_880920/8809F0 | sub_EDE8B0 | string + string |
+| 6005 | sub_880AC0/880B90 | sub_EFC050 | int32 + 1 byte + string |
+| 6006 | sub_880C60/880D30 | sub_EFC0C0 | 1 byte (uint8) (unsigned __int8) |
+| 6007 | sub_880E00/880ED0 | sub_EFC0E0 | int32 + 1 byte |
+| 6008 | sub_880FA0/881070 | sub_EFC110 | int64 + 1 byte |
+| 6009 | sub_881140/881210 | sub_EFC140 | int32 + int64 + 1 byte |
+| 6010 | sub_8812E0/8813B0 | sub_EFC180 | 1 byte + string |
+| 6011 | sub_881480/881550 | sub_EFC1E0 | int32 |
+| 6012 | sub_881620/8816F0 | sub_EFC200 | string + string + int64 |
+| 6013 | sub_8817C0/881890 | sub_EFC2B0 | int32 |
+| 6014 | sub_881960/881A30 | sub_EFC2D0 | string + int64 |
+| 6015 | sub_881B00/881BD0 | sub_EFC340 | string (a2+16..a2+20) + int64 (a2+32..36) + 1 byte (a2+40) |
+| 6016 | sub_881CA0/881D70 | sub_EFC3C0 | sub_EFBE30 |
+| 6017 | sub_881E40/881F10 | sub_EFC3E0 | int64 (a2[0], a2[1]) |
+| 6018 | sub_881FE0/8820B0 | sub_EFC400 | int64 (a2[0], a2[1]) |
+| 6019 | sub_882180/882250 | sub_EFC420 | string + int64 |
+| 6020 | sub_882320/8823F0 | sub_EFC490 | int32 + string + int64 |
+| 6021 | sub_8824C0/882590 | sub_EFC500 | int64 |
+| 6022 | sub_882660/882730 | sub_EFC520 | int32 + int64 |
+| 6023 | sub_882800/8828D0 | sub_EFC550 | int32 + int64 + 1 byte + int16 + string + int32 + int32 + int64 |
+| 6024 | sub_8829A0/882A70 | sub_EFC600 | int64 + int32 + int64 + 1 byte + int16 + string + int32 + int32 + double-coerced + int64 |
+| 6025 | sub_882B40/882C10 | sub_EFC6D0 | int64 + string |
+| 6026 | sub_882CE0/882DB0 | sub_EFC740 | int64 + string |
+| 6027 | sub_882E80/882F50 | sub_F14AC0 | int64 + int64-array (count + N × (int64 = 2 dwords)) |
+| 6028 | sub_883020/8830F0 | sub_F14B20 | int64 + int64-array + sub_F03E80 (T-bytes) |
+| 6029 | sub_8831C0/883290 | sub_EFC7B0 | int64 (2 dwords) |
+| 6030 | sub_883360/883430 | sub_EFC7D0 | int64 + int64 |
+| 6031 | sub_883500/8835D0 | sub_EFC800 | int64 + string |
+| 6032 | sub_8836A0/883770 | sub_EFC870 | int64 + int64 + string |
+| 6033 | sub_883840/883910 | sub_EFC960 | int64 + string |
+
+**Note:** 6023/6024 are the most complex PCM messages. They include:
+- 6024: `int64 + int32 + int64 + 1B + int16 + string + int32 + int32 + double-coerced + int64`
+- 6023: `string + int64 + 1B + int16 + string + int32 + int32 + int64`
+- 6027: `int64 + count + N × 2-dword int64 array (each item has 2 dwords)`
+- 6028: same as 6027 plus a trailing `sub_F03E80` (probably a small struct)
+
+**The "string" writer (sub_15AFC70)** in all PCM cases:
+- 4-byte int32 length N (N is in WCHAR units, NOT bytes!)
+- N × 2 bytes (UTF-16LE)
+- Length 0 means empty string
+
+### PCM Proxy overload pattern (unicast + broadcast)
+
+| Overload | Arg | Send pattern |
+|----------|-----|--------------|
+| Unicast `sub_88XXXX` | (char a2, int a3, payload_args) | `send(this, &a2, 1, a3, payload, off_1CFE360[0], rmiId)` — host = 1-slot array containing a3 |
+| Broadcast `sub_88XXXX+40` | (int a2, int a3, int a4, payload_args) | `send(this, a2, a3, a4, payload, off_1CFE360[0], rmiId)` — host = (a2, a3, a4) |
+
+### PCM Stub overrides (CCWCNetGame — 18/33 overrides)
+
+PCM Stub handlers in CCWCNetGame (verified): 6002, 6003, 6005, 6007, 6009, 6011, 6013, 6014, 6016, 6018, 6020, 6022, 6024, 6026, 6028, 6030, 6032, 6033.
+
+The stub pattern is identical to PCG — log + state check + sub-manager call + ack. PCL 10003xx log ids are used for PCL, but PCM-related stubs use 10xxxx log ids.
+
+CCWCNetMessenger (no overrides — all return 0).
+
+The server MUST respond to PCM RMIs with acks and is allowed to push PCM messages if it wants to notify clients.
+
+---
+
+## Appendix H — CWC2CR (relay) Proxy schema details (verified)
+
+| RMI ID | Proxy method | Writer | Schema |
+|--------|--------------|--------|--------|
+| 5001 | sub_864130/864200 | sub_F29960 | int64 + N × 20B structs (sub_F0B570 each) |
+| 5002 | sub_8642D0/8643A0 | sub_F0DE80 | count + N × 40B structs (sub_F0DE30 each, 44B) |
+| 5003 | sub_864470/864540 | (host only, no payload) | empty (host only) |
+| 5004 | sub_864610/8646E0 | sub_F0DE30 | count + N × 56B structs (sub_EEF7A0 each, 56B) |
+| 5005 | sub_8647B0/864880 | (host only, no payload) | empty (host only) |
+| 5006–5009 | sub_864950/864A20/864AF0/864BC0 | (host only) | empty |
+| 5010 | sub_864C90/864D60 | sub_F3B490 | string (first) + string (second) + F31440 (T-bytes) + float |
+| 5011–5017 | (sub_864E30 through sub_865CD0) | (host only, no payload) | empty |
+| 5018 | sub_865CD0/865DA0 | sub_EF4B10 | host only (or structure) |
+| 5019 | sub_865E70/865F40 | sub_EF4B50 | 1 byte (encoded) |
+| 5020 | sub_866010/8660E0 | sub_F0E990 | string + int32 + count + int32-array + count + int32-array |
+| 5021 | sub_8661B0/866280 | sub_EF4B70 | (int64 + string?) |
+| 5022 | sub_866350/866420 | sub_EF4B90 | (int64 + int32 + int32) |
+| 5023 | sub_866.../... | sub_F0DED0 | count + N × 40B structs (sub_EF6E0) |
+| 5024 | sub_866.../... | (host only) | empty |
+| 5025-5096 | (various) | varies | mostly host only / empty |
+
+**F0E990** (5020): string (a2+16 length + a2+20 pointer) + int32 (a2+28) + int32 array (a2+36 - a2+32) + int32 (a2+52 - a2+48)
+
+**F3B490** (5010): string (a2+16 length + a2+20 pointer) + string (a2+44 length + a2+48 pointer) + F31440 (size unknown) + float (a2+72)
+
+### CWC2CR Stub overrides (CCWCNetRelay — 70/96 overrides)
+
+The relay room session handlers in CCWCNetRelay validate room participation state before accepting notifications from the server.
+
+---
+
+## Appendix I — ProudC2C (peer-to-peer) Proxy schema details
+
+| RMI ID | Proxy method | Writer | Schema |
+|--------|--------------|--------|--------|
+| 65001 | sub_15E9320/15E93F0 | (host only, no payload) | empty |
+| 65002 | sub_15E94C0/15E95A0 | sub_EEABA0 | int32 |
+| 65003 | sub_15E9680/15E9780 | sub_EEAE10 + sub_EEAFB0 | int64 + double (int64 coerced) |
+| 65004 | sub_15E9880/15E99A0 | sub_EEAE10 + sub_EEAE10 + sub_EEABA0 + sub_EEAFB0 | int64 + int64 + int32 + double |
+
+The C2C Stub overrides (4/4) are Proud::CNetClientImpl::C2CStub::sub_15F8B00-style handlers — auto-ack with return 1.
+
+### ProudC2C Stub overrides
+
+8/8? Actually: ProudC2C stub has 8 handlers spanning 65001-65004 (2 overloads each). Override count not verified — needed for completeness.
