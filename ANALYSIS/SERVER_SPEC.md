@@ -1336,3 +1336,41 @@ Then (dynamic; N × 40-byte sub_EEF6E0 elements):
 N × sub_EEF6E0 (40-byte element — see Appendix P 5023 for layout)
 ```
 (Inner EEF6E0 list is the sub_5000 schema — 40B elements with sub_EEF6E0 inner layout.)
+
+### Appendix J — PCG writer primitive shape summary (computed)
+
+Across all 882 mapped PCG writers (after 8 UNKNOWN/host-only RMIs: 2003, 2075, 2199, 2207, 2208, 2388, 2390, 2495), the distinct primitive shapes concentrate as follows (weighted by RMI count):
+
+| Writer primitive shape | Weighted RMI count |
+|------------------------|-----------------|
+| EEABA0 (1 write) | ~130 (single int32/int64/float) |
+| EEA860 (1 write, 1 byte) | ~65 (1B) |
+| EEAE10 (1 write, 8B) | ~37 (int64) |
+| EEABA0 (2 writes) | ~33 |
+| (no primitive — inline literal) | ~31 (empty / host-only) |
+| EEABA0 (1) + EEAE10 (1) | ~28 |
+| EEAA00 (1 write, 1 byte) | ~23 |
+| 15AFA60 + EEABA0 | ~18 (count + 1 int32) |
+| 15AFC70 (string writer) | ~17 (string-only payloads) |
+| EEAA00 + EEABA0 + EEAE10 | ~16 |
+| EEAA00 + EEABA0 | ~11 |
+
+**Most PCG writers** use 1–4 primitives — the simplest is a single int32 (`EEABA0`). Full shape-per-writer reference: see `ANALYSIS/PCG_WRITER_SHAPES.tsv` (882 writers × primitive count + sample RMI IDs).
+
+### Empty-payload RMIs (host-only)
+
+These RMIs are declared in the Proxy but have no payload (host-only, swallowed by Stub):
+2003, 2075, 2199, 2207, 2208, 2388, 2390, 2495 (8 RMIs)
+
+### 8 sample PCG shapes verified end-to-end
+
+| RMI | Shape | Description |
+|-----|-------|-------------|
+| 2001 | 15AFA60 (count) + EEF7A0 (1 of N×56B) | count + N × 56-byte sub_EEF7A0 element (same as CWC2CR 5004) |
+| 2002 | EEAE10 + EEAEE0×3 | int64 (8B) + 3 × int32 = 20 bytes |
+| 2006 | EEABA0×4 | 4 × int32 = 16 bytes |
+| 2008/2009 | EEA860 | 1 byte |
+| 2012 | 863390 + EEABA0 | int16 + int32 = 6 bytes (sub_EEABA0 writes int32) |
+| 2013 | EEAA00 + EEABA0×2 + F0A6A0 | 1B + 2×int32 + string-like |
+| 2014 | 863390 | int16 only (2 bytes) |
+| 2015 | 863390 + EEABA0 | int16 + int32 |
