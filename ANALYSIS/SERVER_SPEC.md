@@ -479,7 +479,7 @@ For PCG 2001–2890 + PCM 6001–6033 + PCL 9001–9030 + CWC2CR 5001–5096:
 - PCM handlers: server → client pushes (already verified)
 - CWC2CR handlers in `CCWCNetRelay` validate room join state
 
-**Critical for the server**: PCG 2001–2890 — the exact semantics of 100% of PCG RMIs have NOT been fully documented. Only PCG 2001/2002/2004/2008/2012 are understood. The other 880 PCG RMIs are undocumented. This is the top priority for further reverse engineering.
+**Critical for the server**: PCG 2001–2890 — the exact semantics of 100% of PCG RMIs have NOT been fully documented. 11 RMIs (2001/2002/2004/2006/2008/2009/2012/2013/2014/2015/2015) are verified. The other ~880 PCG RMIs are mapped to writer functions but have NOT been decomposed. This is the top priority for further reverse engineering.
 
 ---
 
