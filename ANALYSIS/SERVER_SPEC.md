@@ -807,7 +807,7 @@ For the server, implementing **simple TCP** (port 1231) with the CByteBuffer pay
 | PCG Stub override base | ✔ verified — base 0x820370 step 0x10 |
 | CCWCNetGame overrides | ✔ verified — 104 distinct CCWCNetGame::sub_* methods (binary-verified 104 non-default handlers + 842 default Stub handlers return 0) |
 | PCG Stub override count (519/890) | ✔ binary-verified |
-| PCG Proxy schema table | ✔ mapped (882/890 writers; shape summary in PCG_WRITER_SHAPES.tsv); 11 RMIs fully verified (2001/2002/2004/2006/2008/2009/2012/2013/2014/2015) |
+| PCG Proxy schema table | ✔ mapped (882/890 writers; shape summary in PCG_WRITER_SHAPES.tsv); 12 RMIs fully verified (2001/2002/2004/2006/2007/2008/2009/2012/2013/2014/2015) with sub_F0A6A0 layout deepened |
 | PCL Stub schema table | ✔ fully verified — 30 RMIs (9001-9030) + the 12 overrides |
 | PCL handler pattern | ✔ fully verified — log + state check + sub-manager call |
 | PCM Stub schema table | ✔ partially verified — 6001-6033 |
