@@ -902,7 +902,8 @@ The server MUST respond to PCM RMIs with acks and is allowed to push PCM message
 | 5005 | sub_8647B0/864880 | sub_EF2660 | int64 (LE) + 3×int32 (LE) = 20 bytes |
 | 5006 | sub_864950/864A20 | sub_EF2610 | int64 (LE) + 1 u8 = 9 bytes |
 | 5007 | sub_864AF0/864BC0 | sub_EF2640 | 1×int32 (LE) = 4 bytes |
-| 5008–5009 | (sub_864C90 etc.) | (host only) | empty |
+| 5008 | sub_864C90/864D60 | sub_EF4550 | 1×int32 (LE) = 4 bytes |
+| 5009 | sub_864E30/864E90 | sub_EF4570 | int64 (LE) + 1×int32 (LE) = 12 bytes |
 | 5010 | sub_864C90/864D60 | sub_F3B490 | string1 (UTF-16LE) + string2 (UTF-16LE) + F31440 (struct list, 96-byte int16 elements) + int32 (COERCE_INT — float-style) |
 | 5011–5017 | (sub_864E30 through sub_865CD0) | (host only, no payload) | empty |
 | 5018 | sub_865CD0/865DA0 | sub_EF4B10 | host only (or structure) |
