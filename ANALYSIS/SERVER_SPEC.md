@@ -154,8 +154,8 @@ Note: `sub_1619BB0` reads `*(this+13)` — state values: 0=init, 1=connecting, 2
 | 6005 | sub_880AC0 / sub_880B90 | `int32 + 1 byte + string` | `sub_EFC050` |
 | 6006 | sub_880C60 / sub_880D30 | `1 byte` | `sub_EFC0C0` |
 | 6007 | sub_880E00 / sub_880ED0 | `int32 + string` | `sub_EFC0E0` |
-| 6008 | sub_880FA0 / sub_881070 | `int32 + string + string` | (see below) |
-| 6009 | sub_881140 / sub_881210 | `int64 + string` | (see below) |
+| 6008 | sub_880FA0 / sub_881070 | `int64 + 1 byte` | `sub_EFC110` |
+| 6009 | sub_881140 / sub_881210 | `int32 + int64 + 1 byte` | `sub_EFC140` |
 | 6010 | sub_8812E0 / sub_8813B0 | 1 byte + ... | — |
 | 6011 | sub_881480 / sub_881550 | `int32 + string` | — |
 | 6012 | sub_881620 / sub_8816F0 | `int64 + string` | — |
