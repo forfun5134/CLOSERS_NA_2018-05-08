@@ -904,8 +904,7 @@ The server MUST respond to PCM RMIs with acks and is allowed to push PCM message
 | 5007 | sub_864AF0/864BC0 | sub_EF2640 | 1×int32 (LE) = 4 bytes |
 | 5008 | sub_864C90/864D60 | sub_EF4550 | 1×int32 (LE) = 4 bytes |
 | 5009 | sub_864E30/864E90 | sub_EF4570 | int64 (LE) + 1×int32 (LE) = 12 bytes |
-| 5010 | sub_864C90/864D60 | sub_F3B490 | string1 (UTF-16LE) + string2 (UTF-16LE) + F31440 (struct list, 96-byte int16 elements) + int32 (COERCE_INT — float-style) |
-| 5010 | sub_864FD0/8650A0 | sub_F3B490 | string1 (UTF-16LE) + string2 (UTF-16LE) + struct list + int32 (COERCE_INT — float-style) [see Appendix N] |
+| 5010 | sub_864FD0/8650A0 | sub_F3B490 | string1 (UTF-16LE) + string2 (UTF-16LE) + F31440 (struct list, 96-byte elements) + int32 (COERCE_INT — float-style) |
 | 5011 | sub_865170/865240 | sub_EF4A70 | 1×u8 = 1 byte |
 | 5012 | sub_865310/8653E0 | sub_EF4B30 | 1×u8 = 1 byte |
 | 5013 | sub_8654B0/865580 | sub_EF4A90 | 1×u8 = 1 byte |
