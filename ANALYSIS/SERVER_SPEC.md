@@ -22,18 +22,18 @@ All 19 C2S RMIs are confirmed (2 overloads each: unicast `+ (char a2, int a3, ..
 | RMI ID | Bytes | Schema |
 |--------|-------|--------|
 | 64001 | 12 | int64 (double time/int64) + int32 (hostID) |
-| 64002 | 8 | int32 + uint32 (`EEAD40`) |
+| 64002 | 6 | int32 (4B) + uint16 (`EEAD40`, 2B) |
 | 64003 | 0 | (empty payload, handshake ack) |
 | 64004 | 13 | int32 + int32 + int32 + 1 byte |
-| 64005 | 26+ | int32 + int32 + 4 × (uint32 + int16) — 4 AddrPort triplets (each triplet = int32 addr + u16 port) |
-| 64006 | 4+4n | count (int32) + n × 4 bytes (sub_863360 — memcpy of n×4-byte struct) |
+| 64005 | 24 | int32 + int32 + 4 × (uint16 + uint16 AddrPort triplet) — each triplet = 2 bytes (EEAD40) + 2 bytes (port u16) |
+| 64006 | 4+v6 | count (int32) + v6 raw bytes (sub_863360 — memcpy of v6 bytes) |
 | 64007 | 0 | (empty payload) |
-| 64008 | 4+ | 1 byte + string (UTF-16LE) |
-| 64009 | 8+ | int32 + string (UTF-16LE) |
-| 64010 | 4+ | string (UTF-16LE) |
+| 64008 | 5 + 2N | 1 byte (u8) + UTF-16LE string (4B len + 2N data) |
+| 64009 | 8 + 2N | int32 (4B) + UTF-16LE string (4B len + 2N data) |
+| 64010 | 4 + 2N | UTF-16LE string (4B len + 2N data) |
 | 64011 | 4 | int32 |
 | 64012 | 4 | int32 (broadcast variant — same) |
-| 64013 | 4+ | string (UTF-16LE) |
+| 64013 | 4 + 2N | UTF-16LE string (4B len + 2N data) |
 | 64014 | 8 | int64 (double-COERCE_UNSIGNED_INT64) |
 | 64015 | 8 | int32 + int32 |
 | 64016 | 0 | (empty payload) |
