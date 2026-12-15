@@ -56,8 +56,8 @@ Each RMI has 2 Proxy overloads (unicast + broadcast) and 1 Stub handler.
 ✔ RMI ID writer: `sub_863390(buffer, ID)` → 2-byte int16 LE
 ✔ String encoding: int32 count + UTF-16LE bytes
 ✔ **PCG schema table (2001–2890) — 890 RMIs mapped to their writer function; 882 shapes summarized** (Appendix J + ANALYSIS/PCG_WRITER_SHAPES.tsv)
-✔ **PCM schema table (6001–6033) — all 33 RMIs verified** (Appendix G)
-✔ **PCL schema table (9001–9030) — all 30 RMIs verified** (Appendix D)
+✔ **PCM schema table (6001–6033) — all 33 RMIs verified** (Appendix G — exact writer layouts for every RMI, including sub_EFC3C0/EFBE30 for 6016 and sub_F14AC0/F14B20 for 6027/6028)
+✔ **PCL schema table (9001–9030) — all 30 RMIs verified** (Appendix D — exact writer layouts for all 30 writers including sub_EF35E0 (9009), sub_F0E090 (9013), sub_F29C60 (9015))
 ✔ **CWC2CR schema table (5001–5023) — verified** (Appendix H: 5001 = int64 + count + N×40B outer element; 5002/5004 identical = count + N×56B elements; 5023 = count + N×40B elements; 5010 = string1 + string2 + F31440 struct list + int32; 5020 = string + int32 + 2 int32-arrays)
 ✔ **ProudC2C schema table (65001–65004) — verified** (Appendix I)
 ✔ **ProudC2S schema table (64001–64019) — all 19 RMIs verified** (Appendix A: 2 overloads each = 38 Proxy methods documented)
@@ -92,7 +92,7 @@ Each RMI has 2 Proxy overloads (unicast + broadcast) and 1 Stub handler.
 
 ## Next steps
 
-1. Confirm PCL + PCM RMIs enough to log in successfully.
+1. Confirm PCL + PCM RMIs enough to log in successfully. PCM and PCL are both fully verified (all 33 + all 30 RMIs with exact writer layouts).
 2. Decide whether to start the TypeScript Server (gate: most Packet structures understood — Appendix A–P now documented; ProudC2S fully verified; PCG handler game-logic payloads remain unverified at the RMI level — see Appendix J limitation).
 3. Write Server implementation incrementally — start with TCP listener + ProudC2S handshake ack; extend to PCG/PCM/PCL/CWC2CR/EmergencyC2S acks.
 4. (Assets) Issue header.CMF → unc_header.CMF verification + SCRIPT_PACK.LUA CODE_TABLE loader — can be done in parallel.
