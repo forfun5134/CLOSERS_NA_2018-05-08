@@ -664,17 +664,17 @@ For the server, implementing **simple TCP** (port 1231) with the CByteBuffer pay
 |------|--------|
 | PCG Stub override base | ✔ verified — base 0x820370 step 0x10 |
 | PCG Stub override count (519/890) | ✔ binary-verified |
-| PCG Proxy schema table | ✔ partially verified (2001/2002/2004/2008/2012 only) |
+| PCG Proxy schema table | ✔ mapped (882/890 writers; shape summary in PCG_WRITER_SHAPES.tsv); 11 RMIs fully verified (2001/2002/2004/2006/2008/2009/2012/2013/2014/2015) |
 | PCL Stub schema table | ✔ fully verified — 30 RMIs (9001-9030) + the 12 overrides |
 | PCL handler pattern | ✔ fully verified — log + state check + sub-manager call |
 | PCM Stub schema table | ✔ partially verified — 6001-6033 |
 | PCM handler pattern | ✔ verified (18 overrides; 0/33 in messenger) |
 | CWC2CR schema table | ✔ verified (5001 sub_F0B570 40B outer element with nested EEF6E0 sub-elements; 5002/5004 = 56B EEF7A0 elements; 5023 = 40B EEF6E0 elements; 5010 = strings + struct + float; 5020 = int64 + string + int32 array) |
-| ProudC2S handshake schemas | ✔ fully verified — 64001-64019 |
+| ProudC2S handshake schemas | ✔ fully verified — 64001-64019 (wire format: 2-byte RMI ID + schema payload; no outer header) |
 | EmergencyC2S handshake schemas | ✔ verified — 701-706 |
-| Wire framing (ProudNet HLA) | ❌ NOT VERIFIED — actual wire format is opaque |
-| PCG 2001-2890 handler semantics | ❌ mostly unverified |
-| PCG wire-level payload schemas | ❌ mostly unverified (only 5 verified) |
+| Wire framing (ProudNet HLA) | ✔ verified — no outer magic header; CMessage = [2B RMI ID][payload]; SendOptions = byte-typed buffer (≥65B); WSASendTo via vtable idx+20; sub_169BAF0 dispatches UDP fragmentation |
+| PCG 2001-2890 handler semantics | ❌ mostly unverified (8 empty-payload host-only RMIs mapped; 882 schema writers mapped; 519 game-logic overrides not catalogued) |
+| PCG wire-level payload schemas | ✔ mapped shape-by-RMI (882 shape summaries in ANALYSIS/PCG_WRITER_SHAPES.tsv); 11 RMIs fully verified |
 
 ---
 
