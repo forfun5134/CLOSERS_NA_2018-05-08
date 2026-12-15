@@ -126,6 +126,31 @@ Each file: up to 0xA00000000 (256 MB) — see "LoadCMF" path
 
 Out-of-band: `sub_11A3220` and `sub_13BE460` require the input length to be multiple of 4 (NKSeed) / any (XOR).
 
+**NKSeed internals (verified via sub_13BE460 / sub_13BD3C0 / sub_13BD560 / sub_13BE820 / sub_7E5F20):**
+- `sub_13BC8B0(a1, mode, key, seed)` — initializes a 0xBC (188-byte) state buffer:
+  - Sets `a1[41]=0`, `a1[46]=0`, `a1[1]=1926015529`, `a1[4]=-491089627`, `a1[2]=714309066`, `a1[3]=610345521`, `a1[5..]`
+  - `a1[0] = mode` (1=encrypt, 0=decrypt)
+  - `a1[1..] = sub_1A0DB60[...] ^ sub_1A0DF60[...] ^ sub_1A0E360[...] ^ sub_1A0E760[...]` — derived from fixed seeded rvalues
+  - Uses `mode=1` (encrypt) / `mode=0` (decrypt); `sub_13BD3C0` switches behavior via `v9 = *a1 == 1`
+- `sub_13BD3C0(a1, Src, Size, a4, a5)` — per-32-byte block cipher:
+  - For `mode==1`: `v10 = a1+1; ... sub_13BAA50(v7, v7, a1 + 5); v7 = v10; ...` — expands each 16-byte word-pair into 4×32-bit words
+  - For `mode==0`: decrypt path — reverse of the same (sub_13BB930)
+  - Output size = `4 * (a3/4 + 1)` bytes + trailing 16 bytes (v16 = 16 * ((a3>>4)+1) — i.e., pads to multiple of 16)
+  - `*a5 = v16 - 16` (total cipher-text length minus padding)
+- `sub_13BD560(a1, a2, a3)` — tag/checksum computation:
+  - `mode==1`: `sub_13BAA50((a1 + 148), a2, (a1 + 20))` — 16-byte message block → 16-byte tag; 4-byte ints at offsets 148/152/156/160 are XORed with other state
+  - `mode==0`: validates — checks `v8 - 1 > 0xF` (i.e., tags > 16 bytes = invalid)
+- `sub_13BC860(a1, Size)` — converts 4-byte-word buffer to bytes (little-endian byte dump via malloc)
+- `sub_13BE820(a1, a2, a3, a4, a5, a6)` — alternative ("faster") ECB-mode variant — same shape but `sub_13BE820` instead of `sub_13BE460`; key/seed pulled from `unk_1D0FC0C`/`unk_1D0FC1C` (decompiler-generated symbols — NOT resolvable from binary; no readable data section resolves these addresses)
+- Encryption caller `sub_11A3220(a1, a2, a3, a4)` (and `sub_7E5F20`):
+  - Used by `CNKBLCombineFileManager::LuaFileEncryption` and `LuaFileDecryption`
+  - `a4 == 1` means "free the cached buffer, don't allocate" (decrypt path)
+  - The output `a3` is the trailing PKCS7-ish authentication tag (16 bytes)
+
+**Hardcoded key note:** the decompiled source refers to the keys as `&unk_1D0FC0C` / `&unk_1D0FC1C` — these are NOT resolvable addresses in the binary (they fall outside every section: the binary's ImageBase is 0x1000; the .data section spans 0x18FD000–0x1939424; the .rdata section spans 0x1417000–0x1907348). The keys are either dynamically synthesized at runtime or hidden behind the decompiler's symbolic scheme. They cannot be read statically; a binary execute with a debug monitor is needed to dump them.
+
+**Verifiable side effect:** the `b'`-literal `"@a1a1"` appears in the decompiled source near the NKSeed block — without executing the binary, both the seed and the cipher substitution tables are opaque. Treat the decryption as "structural semantics: XOR (sub_501B10) + NKSeed (sub_13BE460)" — verified at the call-site level, not at the byte-level cipher level.
+
 Decryption path is used by `LoadCMF` (`sub_125E140` in `LoadCMF`):
 - `LuaFileDecryption` — decrypts loaded Lua file from SCRIPT_PACK.LUA
 
