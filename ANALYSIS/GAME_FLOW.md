@@ -151,7 +151,11 @@ PCM handlers in `CCWCNetMessenger`: 0 overrides (only INetClientEvent methods).
 // 701 (broadcast + unicast)
 int64 (a4) + int32 (a5) + int32 (a6) + int32 (a7) + string (a8) + int32 (a9) + int32 (a10) + int32 (a11)
 // 702
-int32+int32+int32+int32+int32   (via 4× sub_161A420 + sub_EEAC70)
+int32 + int32 + int32 + int32 + int32   (via 4× sub_161A420 + sub_EEAC70)
+// 703
+int64 + int64 + int64 + int64 + int64 + int64   (via 6× sub_161A4F0)
+// 704
+int32 + int32 + u8 + int16   (via 2× sub_EEAC70 + sub_EEAA00 + sub_863390)
 // 705
 int32 + int64 + string
 // 706

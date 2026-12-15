@@ -215,11 +215,12 @@ The server must implement the following, based on the Proxy call sites and handl
 - `ProudC2C 65001–65004`.
 
 ### EmergencyC2S (6 RMIs, 701–706) — crash/error reporting
-- `EmergencyC2S 701–706`; proxy methods `sub_161A8F0` (701), `sub_161AA40` (701), `sub_161AB90` (702), `sub_161ACB0` (702), `sub_161ADD0` (703), `sub_161AF10` (704), `sub_161B060` (705), `sub_161B180` (705), `sub_161B2A0` (705, string form), `sub_161B3A0` (705, broadcast), `sub_161B4A0` (706), `sub_161B590` (706).
+- `EmergencyC2S 701–706`; proxy methods `sub_161A8F0` (701, unicast) / `sub_161AA40` (701), `sub_161AB90` (702) / `sub_161ACB0` (702), `sub_161ADD0` (703) / `sub_161AF10` (703), `sub_161B060` (704) / `sub_161B180` (704), `sub_161B2A0` (705) / `sub_161B3A0` (705), `sub_161B4A0` (706) / `sub_161B590` (706).
 - Client sends emergency reports via `Proud::CEmergencyLogClient` (inherits `EmergencyS2C::Stub`).
 - Payload schema (701): `int64 a4` + `sub_161A420` (4B int) + int32(a6) + int32(a7) + string(a8) + int32(a9) + int32(a10) + int32(a11)
 - Payload schema (702): `sub_161A420` ×4 + int32(a8)
-- Payload schema (703/704): 4B + ... (see `CW.EXE.c`)
+- Payload schema (703): 6 × int64 (sub_161A4F0 each, 8 bytes; 48 bytes total)
+- Payload schema (704): int32 + int32 + u8 (1 byte) + int16 (sub_863390, 2 bytes) = 11 bytes
 - Payload schema (705): int32(a4) + int64(a5) + string(a6)
 - Payload schema (706): int32(a4) + int32(a5)
 - Stub side: only `EmergencyS2C 751` (1 RMI) with `sub_1619B50` handler; returns 0 (default).
