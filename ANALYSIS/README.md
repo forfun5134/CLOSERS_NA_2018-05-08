@@ -63,7 +63,7 @@ Each RMI has 2 Proxy overloads (unicast + broadcast) and 1 Stub handler.
 ✔ **EmergencyC2S (701–706) schemas — fully verified** (Appendix O: 701=int64+int32+int32+int32+UTF-16LE string+int32+int32+int32; 702=5×int32; 703=6×int64; 704=int32+int32+u8+int16; 705=int32+int64+UTF-16LE string; 706=2×int32)
 ✔ **CWC2CR 5002/5004/5023 element layouts — verified** (Appendix P: 5002/5004 = 56-byte elements (sub_EEF7A0); 5023 = 40-byte elements (sub_EEF6E0))
 ✔ **CWC2CR 5001 element layout — verified** (Appendix P: 40-byte outer element (sub_F0B570) with nested sub_EEF6E0 sub-element list)
-✔ **ProudNet HLA/TCP wire framing — verified** (Appendix L: no magic header; SendOptions struct (80B, priority range 2-3, reliable flag=1); ProudC2S handshake call sequence (Appendix M); TCP vs UDP fragmentation decision (Appendix N))
+✔ **ProudNet HLA/TCP wire framing — verified** (Appendix L: no magic header; SendOptions struct (≥65-byte byte-typed buffer, priority range 2-3, reliable flag=1); ProudC2S handshake call sequence (Appendix M); TCP vs UDP fragmentation decision (Appendix N))
 ✔ **ProudC2S handshake sequence — verified** (Appendix M: sub_15F2780 → sub_1619D60 (ctor) + sub_161A200 (init) + poll sub_1619BB0 until state==3 + (*(v3+24))(v3, 1))
 ✔ SendOptions struct: byte-typed buffer (≥65 bytes) at `CCWCNetGame +88` / `+168`, `sub_15A9780` init, priority range 2–4
 ✔ `sub_15A9740` priority check (range 2–4 unless byte 36 set)

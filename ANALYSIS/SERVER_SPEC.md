@@ -427,7 +427,7 @@ The `sub_15C9350` writes `*(v3 + 8*a2) = *a3` and `*(v3 + 8*a2 + 4) = a3[1]` —
 
 This returns the message length in bytes. The actual framing (reliability header, RMI ID wrapper) is produced by the vtable method (e.g. `sub_15A9720` or whatever HLA/TCP layer) and is not further documented — it is the ProudNet library's internal detail.
 
-**For the server, the safest assumption is: the on-wire message is the bytes from CMessage — 2-byte RMI ID followed by the schema-described payload. The ProudNet reliability header adds an internal envelope that the client adds but the server must mirror.**
+**For the server: the on-wire message is the bytes from CMessage — 2-byte RMI ID followed by the schema-described payload. ProudNet HLA/TCP does NOT prepend a magic/reliability outer header. (Appendix L)**
 
 ---
 
