@@ -1082,12 +1082,32 @@ Fixed: 4B int32 + 8B int64 + 4B int32 + 1B + 2B + 6B + 8B + 1B + 4B(count) + 4N 
 | 2107 | sub_88E620/... | sub_EF6520 | 1 byte (sub_EEAA00) |
 | 2108 | sub_88E7C0/... | sub_F0F770 | int32 + int64 + count + N × u8 + 5 × int16 + count + linked-list |
 | 2109 | sub_88E960/... | sub_EF6540 | 1 byte (sub_EEA860) |
+| 2110 | sub_88EB00/... | sub_F0AD30 | u8 (sub_EEA930) + 3 × int32 + string (a2[8]/a2[9] inline/pointer) = 1 + 12 + 4 + 2N bytes |
+| 2111 | sub_88ECA0/... | sub_EFA0B0 | double-coerced int64 (sub_EEAFB0) = 8 bytes |
+| 2112 | sub_88EE40/... | sub_EF3A60 | 1 byte (sub_EEA860) |
+| 2113 | sub_88EFE0/... | sub_F29C30 | int32 + sub_F1C270 (linked-list element) |
+| 2114 | sub_88F180/... | sub_EF3A80 | 1 byte (sub_EEA860) |
+| 2115 | sub_88F320/... | sub_EF3AA0 | int32 + int16 = 6 bytes |
+| 2116 | sub_88F4C0/... | sub_EF3AD0 | 1 × int32 = 4 bytes |
+| 2117 | sub_88F660/... | sub_EF3AF0 | int32 + int32 + int32 = 12 bytes |
+| 2118 | sub_88F800/... | sub_EF3BB0 | 2 × int32 = 8 bytes |
+| 2119 | sub_88F9A0/... | sub_EF3BE0 | 2 × int32 + 3 × int32-coerced + u8 = 28 bytes |
+| 2120 | sub_88FB40/... | sub_EF3C40 | 1 byte (sub_EEA860) |
+| 2121 | sub_88FCE0/... | sub_EF3C60 | 1 × int32 = 4 bytes |
+| 2122 | sub_88FE80/... | sub_F3B3E0 | sub_F1C2E0 + sub_F31440 (count + N × 96-byte element) + sub_F1C340 |
+| 2123 | sub_890020/... | sub_EF8230 | int32 + u8 + int32 = 9 bytes |
+| 2124 | sub_8901C0/... | sub_EF8270 | u8 + 2 × int32 = 9 bytes |
+| 2125 | sub_890360/... | sub_F10790 | int64 + count + N × int32 = 8 + 4 + 4N bytes |
+| 2126 | sub_890500/... | sub_F3B580 | 2 × int64 + 2 × int32 + int64 + 2 × int32 + sub_F1C550 + sub_F02120 + sub_F3A690 |
+| 2127 | sub_8906A0/... | sub_F3B610 | int64 + count + N × (int32 + sub_F0A6A0) + sub_F1C550 + sub_F02120 + sub_F3A690 |
+| 2128 | sub_890840/... | sub_F3B6D0 | int64 + count + N × (int32 + sub_F0A6A0) + sub_F1C550 + sub_F02120 + sub_F3A690 |
+| 2129 | sub_8909E0/... | sub_EF3D70 | 1 byte (sub_EEA860) |
 | 2010 | sub_884880/... | sub_EF2BE0 | 1 × int32 = 4 bytes |
 | 2020s | ... | ... | see ANALYSIS/PCG_WRITER_MAP.tsv |
 
 ### Unverified RMI count
 
-Of the 890 PCG RMIs (2001–2890), 108 RMIs above (2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038, 2039, 2040, 2041, 2042, 2043, 2044, 2045, 2046, 2047, 2048, 2049, 2050, 2051, 2052, 2053, 2054, 2055, 2056, 2057, 2058, 2059, 2060, 2061, 2062, 2063, 2064, 2065, 2066, 2067, 2068, 2069, 2070, 2071, 2072, 2073, 2074, 2076, 2077, 2078, 2079, 2080, 2081, 2082, 2083, 2084, 2085, 2086, 2087, 2088, 2089, 2090, 2091, 2092, 2093, 2094, 2095, 2096, 2097, 2098, 2099, 2100, 2101, 2102, 2103, 2104, 2105, 2106, 2107, 2108, 2109) are fully decomposed; ~782 remaining writers are mapped to writer functions but schemas are NOT yet decomposed. The map is at ANALYSIS/PCG_WRITER_MAP.tsv (891 rows: rmi_id / sub_addr / writer).
+Of the 890 PCG RMIs (2001–2890), 128 RMIs above (2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038, 2039, 2040, 2041, 2042, 2043, 2044, 2045, 2046, 2047, 2048, 2049, 2050, 2051, 2052, 2053, 2054, 2055, 2056, 2057, 2058, 2059, 2060, 2061, 2062, 2063, 2064, 2065, 2066, 2067, 2068, 2069, 2070, 2071, 2072, 2073, 2074, 2076, 2077, 2078, 2079, 2080, 2081, 2082, 2083, 2084, 2085, 2086, 2087, 2088, 2089, 2090, 2091, 2092, 2093, 2094, 2095, 2096, 2097, 2098, 2099, 2100, 2101, 2102, 2103, 2104, 2105, 2106, 2107, 2108, 2109, 2110, 2111, 2112, 2113, 2114, 2115, 2116, 2117, 2118, 2119, 2120, 2121, 2122, 2123, 2124, 2125, 2126, 2127, 2128, 2129) are fully decomposed; ~762 remaining writers are mapped to writer functions but schemas are NOT yet decomposed. The map is at ANALYSIS/PCG_WRITER_MAP.tsv (891 rows: rmi_id / sub_addr / writer).
 
 ### Server-side guidance for PCG
 
