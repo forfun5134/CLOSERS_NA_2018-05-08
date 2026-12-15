@@ -160,12 +160,12 @@ Note: `sub_1619BB0` reads `*(this+13)` — state values: 0=init, 1=connecting, 2
 | 6011 | sub_881480 / sub_881550 | `int32 + string` | — |
 | 6012 | sub_881620 / sub_8816F0 | `int64 + string` | — |
 | 6013 | sub_8817C0 / sub_881890 | `int32` | `sub_EFC2B0` |
-| 6014 | sub_881960 / sub_881A30 | `string + int64` | `sub_EFC2D0` |
-| 6015 | sub_881B00 / sub_881BD0 | `string + int64 + 1 byte` | `sub_EFC340` |
+| 6014 | sub_881960 / sub_881A30 | `string (a2[4]/a2[5] inline/pointer) + int64 (a2[8..9])` | `sub_EFC2D0` |
+| 6015 | sub_881B00 / sub_881BD0 | `string (a2[4]/a2[5]) + int64 (a2[8..9]) + 1 byte (a2[10])` | `sub_EFC340` |
 | 6016 | sub_881CA0 / sub_881D70 | `int64 + int64 + string1 + int32 + int64 + 1 byte + int16 + string2 + int32 + 1 byte + int32 + int64 (double-coerced)` | `sub_EFBE30` |
 | 6017 | sub_881E40 / sub_881F10 | `int64` | `sub_EFC3E0` |
 | 6018 | sub_881FE0 / sub_8820B0 | `int64` | `sub_EFC400` |
-| 6019 | sub_882180 / sub_882250 | `string + int64` | `sub_EFC420` |
+| 6019 | sub_882180 / sub_882250 | `string (a2[4]/a2[5]) + int64 (a2[8..9])` | `sub_EFC420` |
 | 6020 | sub_882320 / sub_8823F0 | `int32 + string + int64` | `sub_EFC490` |
 | 6021 | sub_8824C0 / sub_882590 | `int64` | `sub_EFC500` |
 | 6022 | sub_882660 / sub_882730 | `int32 + int64` | `sub_EFC520` |
