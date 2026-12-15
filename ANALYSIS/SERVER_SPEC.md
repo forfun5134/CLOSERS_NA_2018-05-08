@@ -1449,6 +1449,9 @@ N × sub_EEF7A0 (56-byte element)  [same as 5002]
 ```
 sub_863390(5003)
 sub_EF26B0(v8, a5)
+  [8B int64 (LE) + 17×int32 (LE) + 3×u8 (packed LE)]
+End-frame: 8 + 68 + 3 = 79 bytes
+Fixed wire: 4 + 79 + 2 bytes = 85 bytes (2-byte int16 marker + 79-byte payload)
 ```
 
 ### 5023 (sub_F0DED0) — 40B element
