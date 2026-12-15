@@ -808,11 +808,11 @@ ProudC2C::Stub has **4 handler methods** (sub_15D6060 / sub_15D6070 / sub_15D608
 | 2004 | sub_883EC0/883FF0 | sub_F2B100 | float array (count + N × int32-coerced floats) + count + N × struct (list linked via ints 2,1,8) + int32 (a2[8]) + int32 (a2[9]) |
 | 2005 | sub_884060/... | sub_EF7AC0 | (not yet decomposed) |
 | 2006 | sub_884200/... | sub_EF27E0 | 4 × int32 (LE) = 16 bytes |
-| 2007 | sub_8843A0/... | sub_EDE090 | (not yet decomposed) |
+| 2007 | sub_8843A0/... | sub_EDE090 | 1 string (sub_15AFC70) — 4 bytes count + N×WCHAR (LE) |
 | 2008 | sub_884540/... | sub_EF2820 | 1 byte (sub_EEA860) |
 | 2009 | sub_8846E0/... | sub_EF2840 | 1 byte (sub_EEA860) |
 | 2012 | sub_884BC0/... | sub_EF2860 | int32 (sub_EEABA0) + int16 (sub_863390) |
-| 2013 | sub_884D60/... | sub_F0DF20 | int32 array (count + N × int32) + string |
+| 2013 | sub_884D60/... | sub_F0DF20 | int32 + sub_F0A6A0 (complex struct: int64 + 4 int32 + 1u16 + 1u16 + 1u8 + 1u8 + double + 1u8 + 1 string + ... ) + int32 + 1u8 (sub_EEAA00) |
 | 2014 | sub_884F00/... | sub_EF2890 | 1 byte (int16 — see sub_863390) |
 | 2020s | ... | ... | see ANALYSIS/PCG_WRITER_MAP.tsv |
 
