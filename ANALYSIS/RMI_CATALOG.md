@@ -81,21 +81,29 @@ unicast (HostID, SendOptions*) pair, and broadcast overloads take
 ### PCG 2008 (e.g. `sub_EF2820`)
 - Proxy payload: 1 byte.
 
-### EmergencyC2S 701
-- Proxy payload: int64 (a4) + `sub_161A420` (int32, 4B) + int32 (a6) + int32 (a7) + string (a8) + int32 (a9) + int32 (a10) + int32 (a11)
-- Two overloads: `sub_161A8F0` (unicast) and `sub_161AA40` (broadcast)
+### EmergencyC2S 701 (sub_161A8F0 / sub_161AA40)
+- Proxy payload: int64 (a4) + int32 (a5) + int32 (a6) + int32 (a7) + UTF-16LE string (a8 — count + N×WCHAR, ≤ 0x100000) + int32 (a9) + int32 (a10) + int32 (a11)
+- Fixed wire: 32 bytes + string bytes (4 + 2N bytes)
 
-### EmergencyC2S 702
-- Proxy payload: `sub_161A420` ×4 + int32 (a8)
-- Two overloads: `sub_161AB90` / `sub_161ACB0`
+### EmergencyC2S 702 (sub_161AB90 / sub_161ACB0)
+- Proxy payload: 4 × int32 (a4-a7) + int32 (a8)
+- Fixed wire: 20 bytes
 
-### EmergencyC2S 705
-- Two overloads: `sub_161B2A0` / `sub_161B3A0`
-- Payload: int32 (a4) + int64 (a5) + string (a6)
+### EmergencyC2S 703 (sub_161ADD0 / sub_161AF10)
+- Proxy payload: 6 × int64 (a4-a9, each pair (a4[1], a4))
+- Fixed wire: 48 bytes
 
-### EmergencyC2S 706
-- Two overloads: `sub_161B4A0` / `sub_161B590`
-- Payload: int32 (a4) + int32 (a5)
+### EmergencyC2S 704 (sub_161B060 / sub_161B180)
+- Proxy payload: int32 (a5) + int32 (a6) + u8 (a7) + int16 (a8)
+- Fixed wire: 11 bytes
+
+### EmergencyC2S 705 (sub_161B2A0 / sub_161B3A0)
+- Proxy payload: int32 (a5) + int64 (a6) + UTF-16LE string (a7)
+- Fixed wire: 12 bytes + string bytes (4 + 2N bytes)
+
+### EmergencyC2S 706 (sub_161B4A0 / sub_161B590)
+- Proxy payload: int32 (a5) + int32 (a6)
+- Fixed wire: 8 bytes
 
 ## Wire framing
 
@@ -103,7 +111,7 @@ unicast (HostID, SendOptions*) pair, and broadcast overloads take
 [2B int16 RMI ID] [payload bytes]   // inside CMessage
 ```
 
-The CMessage is then wrapped by ProudNet into the TCP frame with a reliability/priority header.
+The CMessage is then sent as raw bytes via `WSASendTo` (TCP). No magic/outer header is prepended. The HLA/TCP layer dispatches to a UDP fragmentation path when payload > 50 bytes AND a UDP defrag board is attached to the CNetClientImpl (see Appendix N in SERVER_SPEC.md).
 See `PACKET_ARCHITECTURE.md § 2.4–2.5` for the SendOptions struct and the priority check.
 
 ## Server-side dispatch (what the Server must implement)

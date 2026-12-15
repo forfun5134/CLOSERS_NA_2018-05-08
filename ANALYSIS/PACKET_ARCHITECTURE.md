@@ -25,7 +25,7 @@ The client is a **Proud In Black** game built on the **ProudNet** networking lib
 
 - The game connects to the login server at `LOGIN_ADDRESS.lad` → `127.0.0.1:1231` (already redirected to localhost).
 - There is **no literal "opcode" in the client**. The wire protocol is the **ProudNet RMI protocol**.
-- The library is a **TCP-based, message-based** stack. RMIs go over TCP via `Proud::CFastSocket::IssueSend`; each message is framed with a 4-byte-aligned buffer and a reliability/priority header.
+- The library is a **TCP-based, message-based** stack. RMIs go over TCP via `Proud::CFastSocket::IssueSend`; **no magic/outer header is prepended — the CMessage is sent as raw bytes**. The reliable/priority selection is conveyed via the SendOptions struct (80 bytes, priority range 2–3, reliable flag = 1), not via an outer framing byte. The HLA/TCP layer dispatches to the UDP fragmentation path when payload > 50 bytes and a UDP defrag board is attached to the CNetClientImpl (sub_169BAF0); the rest of the time the raw TCP path is used.
 
 ---
 
