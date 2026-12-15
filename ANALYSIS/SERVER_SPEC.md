@@ -159,29 +159,29 @@ Note: `sub_1619BB0` reads `*(this+13)` — state values: 0=init, 1=connecting, 2
 | 6010 | sub_8812E0 / sub_8813B0 | 1 byte + ... | — |
 | 6011 | sub_881480 / sub_881550 | `int32 + string` | — |
 | 6012 | sub_881620 / sub_8816F0 | `int64 + string` | — |
-| 6013 | sub_8817C0 / sub_881890 | `int32 + string` | — |
-| 6014 | sub_881960 / sub_881A30 | `int64 + string` | — |
-| 6015 | sub_881B00 / sub_881BD0 | same | — |
-| 6016 | sub_881CA0 / sub_881D70 | `int32 + string` | — |
-| 6017 | sub_881E40 / sub_881F10 | `int64 + string` | — |
-| 6018 | sub_881FE0 / sub_8820B0 | `int32 + string` | — |
-| 6019 | sub_882180 / sub_882250 | `int64 + string` | — |
-| 6020 | sub_882320 / sub_8823F0 | `int32 + string` | — |
-| 6021 | sub_8824C0 / sub_882590 | `int64 + string` | — |
-| 6022 | sub_882660 / sub_882730 | `int32 + string` | — |
-| 6023 | sub_882800 / sub_8828D0 | `int64 + string` | — |
-| 6024 | sub_8829A0 / sub_882A70 | `int32 + string` | — |
-| 6025 | sub_882B40 / sub_882C10 | `int64 + string` | — |
-| 6026 | sub_882CE0 / sub_882DB0 | `int32 + string` | — |
-| 6027 | sub_882E80 / sub_882F50 | `int64 + string` | — |
-| 6028 | sub_883020 / sub_8830F0 | `int32 + string` | — |
-| 6029 | sub_8831C0 / sub_883290 | `int64 + string` | — |
-| 6030 | sub_883360 / sub_883430 | `int32 + string` | — |
-| 6031 | sub_883500 / sub_8835D0 | `int64 + string` | — |
-| 6032 | sub_8836A0 / sub_883770 | `int32 + string` | — |
+| 6013 | sub_8817C0 / sub_881890 | `int32` | `sub_EFC2B0` |
+| 6014 | sub_881960 / sub_881A30 | `string + int64` | `sub_EFC2D0` |
+| 6015 | sub_881B00 / sub_881BD0 | `string + int64 + 1 byte` | `sub_EFC340` |
+| 6016 | sub_881CA0 / sub_881D70 | `int64 + int64 + string1 + int32 + int64 + 1 byte + int16 + string2 + int32 + 1 byte + int32 + int64 (double-coerced)` | `sub_EFBE30` |
+| 6017 | sub_881E40 / sub_881F10 | `int64` | `sub_EFC3E0` |
+| 6018 | sub_881FE0 / sub_8820B0 | `int64` | `sub_EFC400` |
+| 6019 | sub_882180 / sub_882250 | `string + int64` | `sub_EFC420` |
+| 6020 | sub_882320 / sub_8823F0 | `int32 + string + int64` | `sub_EFC490` |
+| 6021 | sub_8824C0 / sub_882590 | `int64` | `sub_EFC500` |
+| 6022 | sub_882660 / sub_882730 | `int32 + int64` | `sub_EFC520` |
+| 6023 | sub_882800 / sub_8828D0 | `int32 + int64 + 1 byte + int16 + string + int32 + int32 + int64` | `sub_EFC550` |
+| 6024 | sub_8829A0 / sub_882A70 | `int64 + int32 + int64 + 1 byte + int16 + string + int32 + int32 + double-coerced int64 + int64` | `sub_EFC600` |
+| 6025 | sub_882B40 / sub_882C10 | `int64 + string` | `sub_EFC6D0` |
+| 6026 | sub_882CE0 / sub_882DB0 | `int64 + string` | `sub_EFC740` |
+| 6027 | sub_882E80 / sub_882F50 | `int64 + count + N × int64` | `sub_F14AC0` |
+| 6028 | sub_883020 / sub_8830F0 | `int64 + count + N × int64 + sub_F03E80` | `sub_F14B20` |
+| 6029 | sub_8831C0 / sub_883290 | `int64` | `sub_EFC7B0` |
+| 6030 | sub_883360 / sub_883430 | `int64 + int64` | `sub_EFC7D0` |
+| 6031 | sub_883500 / sub_8835D0 | `int64 + string` | `sub_EFC800` |
+| 6032 | sub_8836A0 / sub_883770 | `int64 + int64 + string` | `sub_EFC870` |
 | 6033 | sub_883840 / sub_883910 | `int64 + string` | `sub_EFC960` |
 
-Key observation: even-indexed RMIs send `int64 + string`, odd-indexed send `int32 + string`. 6002 uses `sub_F14890` (int32 + array of structs + string); 6004 uses `sub_EDE8B0` (string + string); 6005 uses `sub_EFC050` (int32 + 1B + string); 6033 uses `sub_EFC960` (int64 + string).
+Key observation: PCM RMIs are highly varied — 6001/6005/6007/6010/6012/6015/6019/6020/6025/6026/6031/6032/6033 are string+int or string-only; 6002 is array+struct+string; 6004 is string+string; 6023/6024 are the most complex (include string + 2 int32/int64 / int16 / double-coerced int64).
 
 ### 3.1 PCM Stub (client receives PCM)
 
