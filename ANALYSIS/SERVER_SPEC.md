@@ -842,7 +842,7 @@ For the server, implementing **simple TCP** (port 1231) with the CByteBuffer pay
 | 6013 | sub_8817C0/881890 | sub_EFC2B0 | int32 (verify) |
 | 6014 | sub_881960/881A30 | sub_EFC2D0 | string + int64 (verify) |
 | 6015 | sub_881B00/881BD0 | sub_EFC340 | string (*(a2+16), *(a2+20)) + int64 (a2+32..36) + 1 byte (a2+40) |
-| 6016 | sub_881CA0/881D70 | sub_EFC3C0 | sub_EFBE30 (see Appendix H — likely int64 + FBE30 sub-elements) |
+| 6016 | sub_881CA0/881D70 | sub_EFC3C0 | sub_EFBE30: int64 (a2[0..1]) + int64 (a2[2..3]) + string1 (a2[4] pointer/inline, length a2[8], selector a2[9]>=8 → pointer) + int32 (a2[11]) + int64 (a2[12..13]) + 1 byte (a2[14]) + 2B int16 at +58 + string2 (a2[15] pointer/inline, length a2[19], selector a2[20]>=8 → pointer) + int32 (a2[22]) + 1 byte (a2[23]) + int32 (a2[24]) + 8B double-coerced int64 (a2[26..27], sub_EEAFB0) |
 | 6017 | sub_881E40/881F10 | sub_EFC3E0 | int64 (a2[0..1]) |
 | 6018 | sub_881FE0/8820B0 | sub_EFC400 | int64 (a2[0..1]) |
 | 6019 | sub_882180/882250 | sub_EFC420 | string (a2[4], a2[5]) + int64 (a2[8..9]) |
