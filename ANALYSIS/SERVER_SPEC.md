@@ -560,15 +560,58 @@ The server must maintain the game state machine locally and ack the transitions.
 
 ## Appendix E — PCG handler dispatch pattern (CCWCNetGame — 519/890 overrides)
 
-Every PCG stub handler (CCWCNetGame::sub_824xxx-style) follows the same 4-step template:
+`CCWCNetGame` exposes **104 non-default stub handlers** (the remaining 890−104 = 786 RMIs inherit the base `PCG::Stub` which returns 0). Each handler follows the same 4-step template:
 
 ```
 1. CNKBLLogTraceNum::sub_403B00(buf, [100xxxx game log id], "PCG_LOG", &off_xxxxxx)
-2. Get game: sub_7E91D0()
-3. Validate game state via sub_7EA2D0 (requires state ∈ {2,3}) or sub_7EA3E0 (requires state == 3)
-4. Forward to game logic: sub_9BCCD0() -> sub_9E62C0 / sub_9CAEB0 / sub_9E1ED0 / sub_9DAB60 / sub_9D7950 / etc.
+2. Get game: sub_7E91D0()  (returns the CCWCMain-backed game singleton pointer)
+3. Validate game state via:
+   - sub_7EA2D0 (requires state ∈ {2,3}; logs GAME NULL if 0, MAIN_GAME_TYPE if ∉ {2,3})
+   - sub_7EA4F0 / sub_7EA3E0 (state-specific validators)
+   - manual switch on *(game+80) → PCG 2001 (sub_8307F0) accepts state ∈ {7,4,9,8,30,32}
+4. Forward to game logic via:
+   - sub_9BCCD0() → sub_9BBAB0 / sub_9C4E80 / sub_9CC960 / sub_9BD420 (unit/action dispatchers)
+   - (*(*v+304))(*v, a1, a2, a3) (direct game-object call)
+   - (*(*v+212))(*v, a3) (direct game-object call)
+   - sub_7ED420(v5, 2150, 0) → sub_9BCCD0() → sub_9DAB60 (unit/action dispatchers)
    Return 1 (ack success) or log GAME_STATE_ID + return 0 (reject)
 ```
+
+**Verified handler patterns (log id + dispatcher):**
+
+| Handler VA | Log id(s) | Validation | Sub-manager |
+|-----------|-----------|------------|-------------|
+| CCWCNetGame::sub_824950 | 1000456/1000457 | (none) | calls (*(*v+24))(*v, a2, a3) — a friend/peer manager |
+| CCWCNetGame::sub_8249F0 | 1000475 | (none) | game-object method (*(*v+304)) |
+| CCWCNetGame::sub_824A20 | 1030015 | sub_7EA2D0 (state ∈ {2,3}) | sub_AAD380(sub_7EA2D0(v3, 1)) |
+| CCWCNetGame::sub_824A90 | 1030014 | sub_7EA2D0 (state ∈ {2,3}) | sub_AAB1D0(sub_7EA2D0(v3, 1)) |
+| CCWCNetGame::sub_824B00 | 1050043 | (none) | (*(*v+212))(*v, a3) if *(v+196) != 0; else log 50057 |
+| CCWCNetGame::sub_824BB0 | 1050044 (no CNKBLLogTraceNum) | (none) | stores 4 ints into game +84..87 |
+| CCWCNetGame::sub_824C60 | 1090019 | sub_7ED420(v5, 2075, 0) | sub_9BCCD0 → sub_9BBAB0(game+54) |
+| CCWCNetGame::sub_824CD0 | 1090019 | sub_7ED420(v5, 2073, 0) | sub_9BCCD0 → sub_9BD750 |
+| CCWCNetGame::sub_824EC0 | 1000134 | (none) | sub_9EB470 → sub_A01DD0 |
+| CCWCNetGame::sub_824F20 | 1000135 | (none) | sub_9EB470 → sub_9F9C90 |
+| CCWCNetGame::sub_8252F0 | 1001266 | sub_7E91D0() | sub_7E7E70 → sub_B6B980 |
+| CCWCNetGame::sub_8253A0 | 1040087 | (none) | (no sub-manager call) |
+| CCWCNetGame::sub_825B00 | 1000159 | (none) | sub_9BCCD0 → sub_9CAFB0 |
+| CCWCNetGame::sub_827E70 | 1000257 | sub_7E91D0() | sub_7E7E70 → sub_B5CDB0 |
+| CCWCNetGame::sub_828170 | 1000293 | (none) | sub_4975C0 → sub_4A7940 |
+| CCWCNetGame::sub_8282F0 | 1050012 | (none) | sub_4975C0 → sub_494060 |
+| CCWCNetGame::sub_82C0E0 | 30180 / 30188 | (none) | sub_7EC570 |
+| CCWCNetGame::sub_83C2B0 | 1110034 | sub_7E91D0() | sub_7E7E70 → sub_B65700 → sub_B68F90 |
+| CCWCNetGame::sub_83E330 | 1090004 | sub_7E91D0() | sub_7E7E70 → sub_415E70 → sub_B66A70 |
+| CCWCNetGame::sub_840B40 | 1100042 | sub_7E91D0() | sub_8409F0 |
+| CCWCNetGame::sub_82E970 | 1110060 | sub_7EA4F0 (state ∈ ?) | (*(*v+436))(*v, a3) |
+| CCWCNetGame::sub_82E9F0 | 1130027 | sub_413780 (alt game) | sub_417400 |
+| CCWCNetGame::sub_82EA50 | 1130028 | sub_413780 | sub_417EC0 |
+| CCWCNetGame::sub_82EAB0 | 1130029 | sub_413780 | sub_417F50 |
+| CCWCNetGame::sub_819E00 | 1030014 | (none) | (Not in CCWCNetGame; appears in PCM::Stub) |
+
+**PCG 2001 (sub_8307F0 — main game-state handler):** complex; accepts state ∈ {7,4,9,8,30,32}.
+
+**PCG 2001-2890 (default Stub):** returns 0; used for the 786 RMIs not overridden.
+
+**Logging:** Every non-default handler logs exactly one CNKBLLogTraceNum entry with a unique game log id (e.g. `1030015`) before any forwarding. This is client-side debug telemetry; the server does not need to log these.
 
 ### Game-critical PCG handlers (verified examples)
 
