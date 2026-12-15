@@ -264,10 +264,10 @@ sub_15AE3B0(buf, payload, 128);
 
 ### 6.3 ProudC2S handshake (64001-64019)
 - **64001** (double + int32) — exchange server boot/time
-- **64002** (int32 + uint32) — server ID
+- **64002** (int32 + uint16) — server ID
 - **64003** — ack
 - **64004** (3× int32 + 1B) — PCG related parameters
-- **64005** (2× int32 + 4× (uint32+int16)) — AddrPorts
+- **64005** (2× int32 + 4× (uint16+u16 port) AddrPorts) — AddrPorts
 - **64007** — ack
 - **64008** (1B + string) — server version
 - **64009** (int32 + string) — server message
