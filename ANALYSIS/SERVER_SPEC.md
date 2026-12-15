@@ -1337,25 +1337,26 @@ Fixed wire: 4 bytes (count) + N × 40 bytes.
 ### 5010 (sub_F3B490) — string + struct + float
 
 ```
-sub_863390(5010)            // 2B RMI ID marker
-sub_15AFC70 / sub_15B0020
-   string1 (UTF-16LE)
-sub_F31440(a1, a2+16)       // 40-byte struct
-   (sub_F31440 layout: int16 + ...)
-sub_EEAB70 / sub_EEAE00
-   float?  (1B? — need verification)
+sub_15AFC70    // string1: count(int32) + N×WCHAR (≤ 0x100000 chars)
+sub_15AFC70    // string2: count(int32) + N×WCHAR (≤ 0x100000 chars)
+sub_F31440     // struct list at a2+56
+   (F31440 = count + N × 192-byte elements (sub_F28480) — 96-byte-int16 × 2, N = (end - start) / 192)
+   F28480 = int16 (a2+0) + F27F20(a2+4) + 4×int32 (a2+24,25,26,27) + 4 u8 (a2+112..115) + [string at a2+34]
+sub_EEAEE0     // int32 = COERCE_INT(*(a2+72)) — 4 bytes (float-style)
 ```
+Fixed wire: 4 + 2N (string1) + 4 + 2N (string2) + [list_struct] + 4 bytes.
 
-### 5020 (sub_F01520) — int64 + int32 array + int32 array
+### 5020 (sub_F0E990) — string + int32 + 2 × int32-array
 
 ```
-sub_863390(5020)
-sub_F01520     // 
-   sub_15AFA60 (count)
-   N × (sub_EEAE10 (8B int64) + sub_EEABA0 (4B int32) + sub_EEAA00 (1B u8) + sub_863390 (2B int16))
-   → 15 bytes per record
-   Plus 2 extra fields (sub_EEAE10 (8B int64) + sub_EEABA0 (4B int32) + sub_EEAA00 (1B u8))
+sub_15AFC70    // string: count(int32) + N×WCHAR (≤ 0x7FFFFFFF chars)
+sub_EEABA0     // int32 (a2+28) — 4 bytes
+sub_15AFA60    // count = (a2[5] - a2[4]) >> 2  (a2+36 - a2+32) / 4
+N × sub_EEABA0 (int32 array — 4 bytes each)
+sub_15AFA60    // count = (a2[7] - a2[6]) >> 2  (a2+52 - a2+48) / 4
+M × sub_EEABA0 (int32 array — 4 bytes each)
 ```
+Fixed wire: 4 + 2N (string) + 4 (int32) + 4 (count1) + 4×N + 4 (count2) + 4×M bytes.
 
 ### 5001 (sub_F29960) — 40-byte element
 
