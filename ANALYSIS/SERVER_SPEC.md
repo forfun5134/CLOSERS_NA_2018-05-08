@@ -853,8 +853,8 @@ For the server, implementing **simple TCP** (port 1231) with the CByteBuffer pay
 | 6024 | sub_8829A0/882A70 | sub_EFC600 | int64 (a2[0..1]) + int32 (a2[2]) + int64 (a2[4..5]) + 1 byte (a2[6]) + int16/byte (a2[6.5], sub_EEAAD0) + string (a2[11], a2[12]) + int32 (a2[14]) + int32 (a2[15]) + sub_EEAFB0 (int64+float) (a2[17]) + int64 (a2[18..19]) |
 | 6025 | sub_882B40/882C10 | sub_EFC6D0 | int64 (a2[0..1]) + string (a2[6], a2[7]) |
 | 6026 | sub_882CE0/882DB0 | sub_EFC740 | int64 (a2[0..1]) + string (a2[6], a2[7]) |
-| 6027 | sub_882E80/882F50 | sub_F14AC0 | int64 (a2[0..1]) + count (a2[3]-a2[2] / 3) + N × int64 (a2[4..5] pairs) |
-| 6028 | sub_883020/8830F0 | sub_F14B20 | int64 (a2[0..1]) + count (a2[3]-a2[2] / 3) + N × int64 (a2[4..5] pairs) + sub_F03E80 (a2[6]) |
+| 6027 | sub_882E80/882F50 | sub_F14AC0 | int64 (a2[0..1]) + count (a2[3]-a2[2] / 3) + N × int64 (a2[2..3], step 2) |
+| 6028 | sub_883020/8830F0 | sub_F14B20 | int64 (a2[0..1]) + count (a2[3]-a2[2] / 3) + N × int64 (a2[4..5] pairs) + sub_F03E80 (a2[6]): count (a2[1]-*a2 / 40) + N × (string (i[4]/i[5]) + int64 (i[8..9])) |
 | 6029 | sub_8831C0/883290 | sub_EFC7B0 | int64 (a2[0..1]) |
 | 6030 | sub_883360/883430 | sub_EFC7D0 | int64 (a2[0..1]) + int64 (a2[2..3]) |
 | 6031 | sub_883500/8835D0 | sub_EFC800 | int64 (a2[0..1]) + string (a2[6], a2[7]) |
