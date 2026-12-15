@@ -1038,7 +1038,7 @@ Fixed: 4B int32 + 8B int64 + 4B int32 + 1B + 2B + 6B + 8B + 1B + 4B(count) + 4N 
 
 ### Unverified RMI count
 
-Of the 890 PCG RMIs (2001–2890), 74 RMIs above (2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038, 2039, 2040, 2041, 2042, 2043, 2044, 2045, 2046, 2047, 2048, 2049, 2050, 2051, 2052, 2053, 2054, 2055, 2056, 2057, 2058, 2059) are fully decomposed; ~866 remaining writers are mapped to writer functions but schemas are NOT yet decomposed. The map is at ANALYSIS/PCG_WRITER_MAP.tsv (891 rows: rmi_id / sub_addr / writer).
+Of the 890 PCG RMIs (2001–2890), 59 RMIs above (2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038, 2039, 2040, 2041, 2042, 2043, 2044, 2045, 2046, 2047, 2048, 2049, 2050, 2051, 2052, 2053, 2054, 2055, 2056, 2057, 2058, 2059) are fully decomposed; ~831 remaining writers are mapped to writer functions but schemas are NOT yet decomposed. The map is at ANALYSIS/PCG_WRITER_MAP.tsv (891 rows: rmi_id / sub_addr / writer).
 
 ### Server-side guidance for PCG
 
