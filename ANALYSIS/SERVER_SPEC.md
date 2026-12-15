@@ -516,7 +516,7 @@ Unknown (and requiring further work):
 | 9006 | int64 (a2[0..1]) + string1 (a2[6]/a2[7]) + string2 (a2[13]/a2[14]) + string3 (a2[20]/a2[21]) + int32 (a2[23]) | sub_EF31B0 | sub_87DBA0/87DC70 |
 | 9007 | int64 (a2[0..1]) + string1 (a2[6]/a2[7]) + string2 (a2[13]/a2[14]) + int64 (a2[16..17]) + string3 (a2[22]/a2[23]) + int32 (a2[25]) | sub_EF33A0 | sub_87DD40/87DE10 |
 | 9008 | int64 (a2[0..1]) + string1 (a2[6]/a2[7]) + string2 (a2[13]/a2[14]) + int64 (a2[16..17]) + string3 (a2[22]/a2[23]) + int32 (a2[25]) | sub_EF33A0 | sub_87DEE0/87DFB0 |
-| 9009 | int32 (a2[0]) + int64 (a2[2..3]) + string (a2[8]/a2[9]) + int32 (a2[11]) + 1 byte (a2[12]) + int64 (a2[14..15]) + int16 (a2[16]) + 1 byte (a2[17]) + 1 byte (offset 69) + int32 (a2[18]) + 3×1 byte (offsets 76/77/78) | sub_EF35E0 | sub_87E080/87E150 |
+| 9009 | int32 (a2[0]) + int64 (a2[2..3]) + string (length a2[4]/byte+16, pointer a2[5]/byte+20 when ≥ 8, else inline) + int32 (a2[11]) + 1 byte (a2[12]) + int64 (a2[14..15]) + int16 (a2[16]) + 1 byte (a2[17]) + 1 byte (a2[19] — raw byte offset 69) + int32 (a2[18]) + 3×1 byte (raw byte offsets 76/77/78) | sub_EF35E0 | sub_87E080/87E150 |
 | 9010 | 1 string (a2[4]/a2[5]) | sub_EDE1D0 | sub_87E220/87E2F0 |
 | 9011 | int32 (a2[0]) | sub_EF3730 | sub_87E3C0/87E490 |
 | 9012 | 1 byte (a2[0]) | sub_EF3750 | sub_87E560/87E630 |
