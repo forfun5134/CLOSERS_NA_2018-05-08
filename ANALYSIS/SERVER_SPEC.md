@@ -808,9 +808,9 @@ For the server, implementing **simple TCP** (port 1231) with the CByteBuffer pay
 | CCWCNetGame overrides | ✔ verified — 104 distinct CCWCNetGame::sub_* methods (binary-verified 104 non-default handlers + 842 default Stub handlers return 0) |
 | PCG Stub override count (519/890) | ✔ binary-verified |
 | PCG Proxy schema table | ✔ mapped (882/890 writers; shape summary in PCG_WRITER_SHAPES.tsv); 12 RMIs fully verified (2001/2002/2004/2006/2007/2008/2009/2012/2013/2014/2015) with sub_F0A6A0 layout deepened |
-| PCL Stub schema table | ✔ fully verified — 30 RMIs (9001-9030) + the 12 overrides |
+| PCL Stub schema table | ✔ fully verified — 30 RMIs (9001–9030), all 30 writer functions (sub_EDE0E0/EDE1D0/EDE180/EDE720/EDE770 + sub_EF2F30/2F50/2F70/2F30/3050/3100/31B0/33A0/35E0/3730/3750/3770/37A0/3B30/36D0/3480/3530/9ED0/9EF0/9F10/9F30/9F60/9F80 + sub_F0E090/F29C60) documented with exact fields |
 | PCL handler pattern | ✔ fully verified — log + state check + sub-manager call |
-| PCM Stub schema table | ✔ partially verified — 6001-6033 |
+| PCM Stub schema table | ✔ fully verified — all 33 RMIs (6001–6033) with exact field layouts (see Appendix G), including sub_EFBE30 for 6016 |
 | PCM handler pattern | ✔ verified (18 overrides; 0/33 in messenger) |
 | CWC2CR schema table | ✔ verified — 5001 = int64 + count + N×40B outer element using nested EEF6E0; 5002/5004 = count + N×56B element (EEF7A0), identical; 5003 = int64 + 17 int32 + 3 u8 (79 bytes); 5005 = int64 + 3× int32 (20B); 5006 = int64 + 1 u8 (9B); 5007/5008 = 1× int32 (4B); 5009 = int64 + int32 (12B); 5010 = string1 + string2 + F31440 (struct list, 96-byte elements) + int32 (COERCE_INT); 5011/5012/5013 = 1× u8 (1B); 5014 = 1× int32 (4B); 5015 = 1× int64 (8B); 5018 = 1× int32 (4B); 5019 = 1× u8 (1B); 5020 = string + int32 + count1 + N×int32 + count2 + M×int32; 5021 = 1× int32 (4B); 5022 = int64 + int32 (12B); 5023 = count + N×40B element (EEF6E0)) |
 | ProudC2S handshake schemas | ✔ fully verified — 64001-64019 (all 19 RMIs, 2 overloads each = 38 Proxy methods; schemas + Proxy methods documented in Appendix A) |
