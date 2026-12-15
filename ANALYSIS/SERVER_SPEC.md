@@ -906,11 +906,11 @@ The server MUST respond to PCM RMIs with acks and is allowed to push PCM message
 | 5009 | sub_864E30/864E90 | sub_EF4570 | int64 (LE) + 1×int32 (LE) = 12 bytes |
 | 5010 | sub_864C90/864D60 | sub_F3B490 | string1 (UTF-16LE) + string2 (UTF-16LE) + F31440 (struct list, 96-byte int16 elements) + int32 (COERCE_INT — float-style) |
 | 5011–5017 | (sub_864E30 through sub_865CD0) | (host only, no payload) | empty |
-| 5018 | sub_865CD0/865DA0 | sub_EF4B10 | host only (or structure) |
-| 5019 | sub_865E70/865F40 | sub_EF4B50 | 1 byte (encoded) |
+| 5018 | sub_865CD0/865DA0 | sub_EF4B10 | 1×int32 (LE) = 4 bytes |
+| 5019 | sub_865E70/865F40 | sub_EF4B50 | 1×u8 = 1 byte |
 | 5020 | sub_866010/8660E0 | sub_F0E990 | string + int32 + count1 + N×int32 + count2 + M×int32 (two int32-arrays) |
-| 5021 | sub_8661B0/866280 | sub_EF4B70 | (int64 + string?) |
-| 5022 | sub_866350/866420 | sub_EF4B90 | (int64 + int32 + int32) |
+| 5021 | sub_8661B0/866280 | sub_EF4B70 | 1×int32 (LE) = 4 bytes |
+| 5022 | sub_866350/866420 | sub_EF4B90 | int64 (LE) + 1×int32 (LE) = 12 bytes |
 | 5023 | sub_8664F0/8665C0 | sub_F0DED0 | count + N × 40B structs (sub_EEF6E0 each, 40B element) |
 | 5024 | sub_866.../... | (host only) | empty |
 | 5025-5096 | (various) | varies | mostly host only / empty |
