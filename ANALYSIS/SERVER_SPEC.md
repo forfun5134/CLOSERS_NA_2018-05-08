@@ -796,6 +796,36 @@ The C2C Stub overrides (4/4) are Proud::CNetClientImpl::C2CStub::sub_15F8B00-sty
 
 ## Appendix J — PCG Proxy schema table (890 RMIs)
 
+### Sample verified schemas (top-of-range)
+
+| RMI | Proxy method | Writer | Schema (verified) |
+|-----|--------------|--------|--------|
+| 2001 | sub_8839E0/883AB0 | sub_F0DE30 | count int32 (LE) + N × 56-byte element (sub_EEF7A0 — same element layout as CWC2CR 5004) |
+| 2002 | sub_883B80/883C50 | sub_EF2660 | int64 (LE) + 3 × int32 (LE) = 20 bytes |
+| 2003 | sub_883D20/883DF0 | unknown_libname_8353 | empty (host only — no payload) |
+| 2004 | sub_883EC0/883FF0 | sub_F2B100 | float array (count + N × int32-coerced floats) + count + N × struct (list linked via ints 2,1,8) + int32 (a2[8]) + int32 (a2[9]) |
+| 2005 | sub_884060/... | sub_EF7AC0 | (not yet decomposed) |
+| 2006 | sub_884200/... | sub_EF27E0 | 4 × int32 (LE) = 16 bytes |
+| 2007 | sub_8843A0/... | sub_EDE090 | (not yet decomposed) |
+| 2008 | sub_884540/... | sub_EF2820 | 1 byte (sub_EEA860) |
+| 2009 | sub_8846E0/... | sub_EF2840 | 1 byte (sub_EEA860) |
+| 2012 | sub_884BC0/... | sub_EF2860 | int32 (sub_EEABA0) + int16 (sub_863390) |
+| 2013 | sub_884D60/... | sub_F0DF20 | int32 array (count + N × int32) + string |
+| 2014 | sub_884F00/... | sub_EF2890 | 1 byte (int16 — see sub_863390) |
+| 2020s | ... | ... | see ANALYSIS/PCG_WRITER_MAP.tsv |
+
+### Unverified RMI count
+
+Of the 890 PCG RMIs (2001–2890), 4 of the 2000s shown above are fully verified (2001, 2002, 2003, 2008, 2009, 2012, 2013); ~880 remaining writers are mapped to writer functions but schemas are NOT yet decomposed. The map is at ANALYSIS/PCG_WRITER_MAP.tsv (891 rows: rmi_id / sub_addr / writer).
+
+### Server-side guidance for PCG
+
+1. Always return 1 (ack) so the client does not block.
+2. For state-machine validation: check game state ∈ {7, 4, 9, 8, 30, 32} (logged via sub_7ED420 at handler entry).
+3. Forward only to implemented game logic (PCM/PCL/CWC2CR mostly) — PCG is largely battle/unit payload.
+
+
+
 All 890 PCG RMIs (2001–2890) have been mapped to their writer functions. The full mapping is in `ANALYSIS/PCG_WRITER_MAP.tsv` (one TSV entry per RMI ID — RMI ID / Proxy method / Writer).
 
 **Summary**:
