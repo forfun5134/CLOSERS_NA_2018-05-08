@@ -58,8 +58,9 @@ Each RMI has 2 Proxy overloads (unicast + broadcast) and 1 Stub handler.
 ✔ **PCG schema table (2001–2890) — 890 RMIs mapped to their writer function; 882 shapes summarized** (Appendix J + ANALYSIS/PCG_WRITER_SHAPES.tsv)
 ✔ **PCM schema table (6001–6033) — all 33 RMIs verified** (Appendix G)
 ✔ **PCL schema table (9001–9030) — all 30 RMIs verified** (Appendix D)
-✔ **CWC2CR schema table (5001–5023) — verified** (Appendix H)
+✔ **CWC2CR schema table (5001–5023) — verified** (Appendix H: 5001 = int64 + count + N×40B outer element; 5002/5004 identical = count + N×56B elements; 5023 = count + N×40B elements; 5010 = string1 + string2 + F31440 struct list + int32; 5020 = string + int32 + 2 int32-arrays)
 ✔ **ProudC2C schema table (65001–65004) — verified** (Appendix I)
+✔ **ProudC2S schema table (64001–64019) — all 19 RMIs verified** (Appendix A: 2 overloads each = 38 Proxy methods documented)
 ✔ **EmergencyC2S (701–706) schemas — fully verified** (Appendix O: 701=int64+int32+int32+int32+UTF-16LE string+int32+int32+int32; 702=5×int32; 703=6×int64; 704=int32+int32+u8+int16; 705=int32+int64+UTF-16LE string; 706=2×int32)
 ✔ **CWC2CR 5002/5004/5023 element layouts — verified** (Appendix P: 5002/5004 = 56-byte elements (sub_EEF7A0); 5023 = 40-byte elements (sub_EEF6E0))
 ✔ **CWC2CR 5001 element layout — verified** (Appendix P: 40-byte outer element (sub_F0B570) with nested sub_EEF6E0 sub-element list)
@@ -79,7 +80,7 @@ Each RMI has 2 Proxy overloads (unicast + broadcast) and 1 Stub handler.
 ## What is NOT fully verified (honest limitations)
 
 - **PCG handler semantics for 519 CCWCNetGame overrides** — only PCG 2001/2002/2004/2008/2012 are deep-verified. The 890 schema writers are confirmed, but the game logic invoked by each handler is not catalogued. Server-side this is acceptable: PCG handlers only validate state and forward to game subsystems — the server can log + ack without deep processing.
-- **ProudC2S / ProudS2C payload content beyond handshake acks** — 19 RMIs each; the actual handshake flow is only confirmed to exist (not the exact byte-level content of each RMI).
+- **ProudS2C payload content beyond handshake acks** — 19 RMIs; the S2C handlers return 0; no game logic on client receive.
 - **ProudNet UDP fragmentation internals** — fragment chain assembly (sub_16ADBC0) not fully decoded. Server can accept TCP and parse [2B RMI ID][payload] directly without fragmentation support for the initial server.
 - **ProudC2S handshake exact frame ordering** — confirmed existence; exact per-RMI wire frames within the handshake not fully enumerated (see Appendix M).
 - **Full CLIENT_CODE.LUA decryption** — XOR+NKSeed algorithm is documented at the level of "call X then Y" but the 32-byte cipher block internals are not fully decoded. Key dword_1D2E048 not located.
@@ -88,6 +89,6 @@ Each RMI has 2 Proxy overloads (unicast + broadcast) and 1 Stub handler.
 ## Next steps
 
 1. Confirm PCL + PCM RMIs enough to log in successfully.
-2. Decide whether to start the TypeScript Server (gate: most Packet structures understood — Appendix A–P now documented; PCG handler game-logic payloads remain unverified at the RMI level — see Appendix J limitation).
+2. Decide whether to start the TypeScript Server (gate: most Packet structures understood — Appendix A–P now documented; ProudC2S fully verified; PCG handler game-logic payloads remain unverified at the RMI level — see Appendix J limitation).
 3. Write Server implementation incrementally — start with TCP listener + ProudC2S handshake ack; extend to PCG/PCM/PCL/CWC2CR/EmergencyC2S acks.
 4. (Assets) Issue header.CMF → unc_header.CMF verification + SCRIPT_PACK.LUA CODE_TABLE loader — can be done in parallel.
