@@ -520,9 +520,9 @@ Unknown (and requiring further work):
 | 9010 | 1 string (a2[4]/a2[5]) | sub_EDE1D0 | sub_87E220/87E2F0 |
 | 9011 | int32 (a2[0]) | sub_EF3730 | sub_87E3C0/87E490 |
 | 9012 | 1 byte (a2[0]) | sub_EF3750 | sub_87E560/87E630 |
-| 9013 | count (a2[2]) + N × (u8 at +12 + u8 at +16 + string + int32 (v3[12]) + u8 at +52) — nested linked-list elements | sub_F0E090 | sub_87E700/87E7D0 |
+| 9013 | count (a2[8]) + N × (u8 at +12 + u8 at +16 + string (length v3[9]/byte+36, selector v3[10]/byte+40 when ≥8) + int32 (v3[12]) + u8 at +52) — nested linked-list elements | sub_F0E090 | sub_87E700/87E7D0 |
 | 9014 | 1 byte (a2[0]) | sub_EF3B30 | sub_87E8A0/87E970 |
-| 9015 | 1 byte (a2[0]) + count (a2[3]) + N × (int16 (v3[6]) + nested sub_F0B1F0) + count (a2[7]) + M × (u8 at +16 + nested sub_EF1BC0) | sub_F29C60 | sub_87EA40/87EB10 |
+| 9015 | 1 byte (a2[0]) + count (a2[3]) + N × (int16 (v3[6]) + nested sub_F0B1F0 (int16 + u8 + 2×int32 + count + int32[] + int32 + int32 + int16)) + count (a2[7]) + M × (u8 at +16 + nested sub_EF1BC0 (int64 + string + int64 + u8×3 + int16 + double-coerced int64)) | sub_F29C60 | sub_87EA40/87EB10 |
 | 9016 | 1 byte (a2[0]) + int16 at offset 1 | sub_EF3770 | sub_87EBE0/87ECB0 |
 | 9017 | int32 (a2[0]) + string (a2[5]/a2[6]) + int16 (a2[8]) | sub_EF37A0 | sub_87ED80/87EE50 |
 | 9018 | int32 (a2[0]) | sub_EF2F30 | sub_87EF20/87EFF0 |
