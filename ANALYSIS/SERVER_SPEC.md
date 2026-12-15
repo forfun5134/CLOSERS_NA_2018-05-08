@@ -814,6 +814,7 @@ For the server, implementing **simple TCP** (port 1231) with the CByteBuffer pay
 | PCM handler pattern | ✔ verified (18 overrides; 0/33 in messenger) |
 | CWC2CR schema table | ✔ verified (5001 = int64 + count + N×40B outer element using nested EEF6E0; 5002/5004 = count + N×56B element (EEF7A0), identical; 5003 = int64 + 17 int32 + 3 u8 (79 bytes); 5023 = count + N×40B element (EEF6E0); 5010 = string1 + string2 + F31440 (struct list, 96-byte elements) + int32 (COERCE_INT); 5020 = string + int32 + count1 + N×int32 + count2 + M×int32) |
 | ProudC2S handshake schemas | ✔ fully verified — 64001-64019 (all 19 RMIs, 2 overloads each = 38 Proxy methods; schemas + Proxy methods documented in Appendix A) |
+| ProudC2S handshake frame order | ✗ NOT verifiable statically — the 19 ProudC2S Proxy methods are only invoked via the IRmiProxy vtable (`sub_15A9F00`) which is driven by the C# client; the 19 RMIs are NOT called from binary code. Documented as "handshake initiated via IRmiProxy" only |
 | ProudS2C schemas | ✔ fully verified — 63001-63019 (19 handlers all auto-ack return 0; dispatcher sub_15E2CE0 switch; extraction primitives mapped — Appendix E2) |
 | EmergencyC2S handshake schemas | ✔ verified — 701-706 (with IPC sequence documentation; S2C 751 handler documented — see Appendix O) |
 | Wire framing (ProudNet HLA) | ✔ verified — no outer magic header; CMessage = [2B RMI ID][payload]; SendOptions = byte-typed buffer (≥65B); WSASendTo via vtable idx+20; sub_169BAF0 dispatches UDP fragmentation |
