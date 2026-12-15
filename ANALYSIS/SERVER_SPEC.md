@@ -827,20 +827,20 @@ For the server, implementing **simple TCP** (port 1231) with the CByteBuffer pay
 
 | RMI ID | Proxy method | Writer | Schema (in order) |
 |--------|--------------|--------|-------------------|
-| 6001 | sub_880440/880510 | sub_EFBFC0 | string (a2) + string (a5) |
-| 6002 | sub_8805E0/8806B0 | sub_F14890 | int32 + int32-array + string |
+| 6001 | sub_880440/880510 | sub_EFBFC0 | int64 (a2[0..1]) + string (a2[6], a2[7]) |
+| 6002 | sub_8805E0/8806B0 | sub_F14890 | int32 (a2[0]) + count (a2[3]) + N×(1 byte + string) + count (a2[7]) + M×(int64 + FBE30 sub-elements) + count (a2[11]) + P×(int64 + string + int64) + 1 u8 |
 | 6003 | sub_880780/880850 | sub_EFC030 | 1 byte (unsigned __int8) |
-| 6004 | sub_880920/8809F0 | sub_EDE8B0 | string + string |
-| 6005 | sub_880AC0/880B90 | sub_EFC050 | int32 + 1 byte + string |
-| 6006 | sub_880C60/880D30 | sub_EFC0C0 | 1 byte (uint8) (unsigned __int8) |
-| 6007 | sub_880E00/880ED0 | sub_EFC0E0 | int32 + 1 byte |
-| 6008 | sub_880FA0/881070 | sub_EFC110 | int64 + 1 byte |
-| 6009 | sub_881140/881210 | sub_EFC140 | int32 + int64 + 1 byte |
-| 6010 | sub_8812E0/8813B0 | sub_EFC180 | 1 byte + string |
-| 6011 | sub_881480/881550 | sub_EFC1E0 | int32 |
-| 6012 | sub_881620/8816F0 | sub_EFC200 | string + string + int64 |
-| 6013 | sub_8817C0/881890 | sub_EFC2B0 | int32 |
-| 6014 | sub_881960/881A30 | sub_EFC2D0 | string + int64 |
+| 6004 | sub_880920/8809F0 | sub_EDE8B0 | string (a2[4], a2[5]) — SINGLE string writer; string at a2+4 (length) + a2+5 (pointer; >= 8 → use Src[0] as pointer) |
+| 6005 | sub_880AC0/880B90 | sub_EFC050 | int32 (a2[0]) + 1 byte (a2[1]) + string (a2[6], a2[7]) |
+| 6006 | sub_880C60/880D30 | sub_EFC0C0 | 1 byte (unsigned __int8) |
+| 6007 | sub_880E00/880ED0 | sub_EFC0E0 | int32 (a2[0]) + 1 byte (a2[1]) |
+| 6008 | sub_880FA0/881070 | sub_EFC110 | int64 (a2[0..1]) + 1 byte (a2[2]) |
+| 6009 | sub_881140/881210 | sub_EFC140 | int32 (a2[0]) + int64 (a2[2..3]) + 1 byte (a2[4]) |
+| 6010 | sub_8812E0/8813B0 | sub_EFC180 | 1 byte (unsigned __int8) + string (unsigned __int8 + a2+5..a2+6 pointer) |
+| 6011 | sub_881480/881550 | sub_EFC1E0 | int32 (a2[0]) |
+| 6012 | sub_881620/8816F0 | sub_EFC200 | string + string + int64 (verify) |
+| 6013 | sub_8817C0/881890 | sub_EFC2B0 | int32 (verify) |
+| 6014 | sub_881960/881A30 | sub_EFC2D0 | string + int64 (verify) |
 | 6015 | sub_881B00/881BD0 | sub_EFC340 | string (a2+16..a2+20) + int64 (a2+32..36) + 1 byte (a2+40) |
 | 6016 | sub_881CA0/881D70 | sub_EFC3C0 | sub_EFBE30 |
 | 6017 | sub_881E40/881F10 | sub_EFC3E0 | int64 (a2[0], a2[1]) |
