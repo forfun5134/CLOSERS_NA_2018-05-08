@@ -828,7 +828,7 @@ For the server, implementing **simple TCP** (port 1231) with the CByteBuffer pay
 | RMI ID | Proxy method | Writer | Schema (in order) |
 |--------|--------------|--------|-------------------|
 | 6001 | sub_880440/880510 | sub_EFBFC0 | int64 (a2[0..1]) + string (a2[6], a2[7]) |
-| 6002 | sub_8805E0/8806B0 | sub_F14890 | int32 (a2[0]) + count (a2[3]) + N×(1 byte + string) + count (a2[7]) + M×(int64 + FBE30 sub-elements) + count (a2[11]) + P×(int64 + string + int64) + 1 u8 |
+| 6002 | sub_8805E0/8806B0 | sub_F14890 | int32 (a2[0]) + count A2[3] + N × (u8 at v3[3] (EEAA00) + string (len@v3[8], sel@v3[9]; ptr from v3+4 (a2+16) when sel>=8, else inline v3+4)) + count A2[7] + M × (int64 at v9[4..5] (EEAE10) + sub_EFBE30(v9+6) nested) + count A2[11] + P × (int64 at v14[4..5] (EEAE10) + string (len@v14[10], sel@v14[11]; ptr from v14+6 when sel>=8, else inline) + int64 at v14[14..15] (EEAE10)) + u8 at a2[13] (EEA860) |
 | 6003 | sub_880780/880850 | sub_EFC030 | 1 byte (unsigned __int8) |
 | 6004 | sub_880920/8809F0 | sub_EDE8B0 | string (a2[4], a2[5]) — SINGLE string writer; string at a2+4 (length) + a2+5 (pointer; >= 8 → use Src[0] as pointer) |
 | 6005 | sub_880AC0/880B90 | sub_EFC050 | int32 (a2[0]) + 1 byte (a2[1]) + string (a2[6], a2[7]) |
