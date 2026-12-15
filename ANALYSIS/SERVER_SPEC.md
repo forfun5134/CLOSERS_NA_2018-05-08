@@ -994,12 +994,51 @@ Fixed: 4B int32 + 8B int64 + 4B int32 + 1B + 2B + 6B + 8B + 1B + 4B(count) + 4N 
 | 2018 | sub_885580/... | sub_EF2940 | int64 + int32 = 12 bytes |
 | 2019 | sub_885720/... | sub_EF2970 | 3 × int32 = 12 bytes |
 | 2020 | sub_8858C0/... | sub_EF29B0 | 1 × int32 = 4 bytes |
+| 2021 | sub_885A60/... | sub_EF29D0 | 2 × int32 = 8 bytes |
+| 2022 | sub_885C00/... | sub_EF2A00 | 1 × int32 = 4 bytes |
+| 2023 | sub_885DA0/... | sub_EF2A20 | 1 × int32 = 4 bytes |
+| 2024 | sub_885F40/... | sub_EF2A40 | 2 × int32 = 8 bytes |
+| 2025 | sub_8860E0/... | sub_EF2A70 | 1 × int32 = 4 bytes |
+| 2026 | sub_886280/... | sub_EF2A90 | 1 byte (sub_EEA860) |
+| 2027 | sub_886420/... | sub_EF2AB0 | 1 × int32 = 4 bytes |
+| 2028 | sub_8865C0/... | sub_EF2AD0 | int16 (sub_863390) = 2 bytes |
+| 2029 | sub_886760/... | sub_EF2AF0 | 2 × int32 = 8 bytes |
+| 2030 | sub_886900/... | sub_EF2B20 | 1 byte (sub_EEA860) |
+| 2031 | sub_886AA0/... | sub_EF2B40 | int64 + int32 + u8 = 13 bytes |
+| 2032 | sub_886C40/... | sub_EF2B80 | int32 + int64 = 12 bytes |
+| 2033 | sub_886DE0/... | sub_EF2BB0 | int32 + u8 = 5 bytes |
+| 2034 | sub_886F80/... | sub_F0DF60 | int32 + u8 + count + N × int64 = 5 + 4 + 8N bytes |
+| 2035 | sub_887120/... | sub_EF2C20 | 2 × int32 = 8 bytes |
+| 2036 | sub_8872C0/... | sub_F0DFC0 | count + N × int32 = 4 + 4N bytes |
+| 2037 | sub_887460/... | sub_EF2C50 | 1 × int32 = 4 bytes |
+| 2038 | sub_887600/... | sub_EF2C70 | 1 byte (sub_EEA860) |
+| 2039 | sub_8877A0/... | sub_EF2C90 | 1 × int32 = 4 bytes |
+| 2040 | sub_887940/... | sub_EF2CB0 | 1 byte (sub_EEAA00) |
+| 2041 | sub_887AE0/... | sub_EF2CD0 | int32 + u8 = 5 bytes |
+| 2042 | sub_887C80/... | sub_EF2D00 | 1 byte (sub_EEA860) |
+| 2043 | sub_887E20/... | sub_EF2D20 | 1 byte (sub_EEA860) |
+| 2044 | sub_887FC0/... | sub_EF2D40 | 1 byte (sub_EEAA00) |
+| 2045 | sub_888160/... | sub_EF2D60 | u8 + int16 = 3 bytes |
+| 2046 | sub_888300/... | sub_EF2D90 | 1 byte (sub_EEA860) |
+| 2047 | sub_8884A0/... | sub_EF2EA0 | 1 × int32 = 4 bytes |
+| 2048 | sub_888640/... | sub_EF2DB0 | u8 + double-coerced int64 = 1 + 8 = 9 bytes |
+| 2049 | sub_8887E0/... | sub_EF2DE0 | 1 × int32 = 4 bytes |
+| 2050 | sub_888980/... | sub_EF2E00 | 1 byte (sub_EEA860) |
+| 2051 | sub_888B20/... | sub_EF2E20 | 1 × int32 = 4 bytes |
+| 2052 | sub_888CC0/... | sub_EF2E40 | 1 byte (sub_EEA860) |
+| 2053 | sub_888E60/... | sub_EF2E60 | 1 byte (sub_EEA860) |
+| 2054 | sub_889000/... | sub_EF2E80 | 1 byte (sub_EEA860) |
+| 2055 | sub_8891A0/... | sub_EF7CB0 | 1 × int32 = 4 bytes |
+| 2056 | sub_889340/... | sub_EF7CD0 | 1 × int32 = 4 bytes |
+| 2057 | sub_8894E0/... | sub_F10180 | int32 + count + N × int64 + double-coerced int64 + string = 4 + 4 + 8N + 8 + 4 + 2M bytes |
+| 2058 | sub_889680/... | sub_F10230 | int32 + count + N × int64 = 4 + 4 + 8N bytes |
+| 2059 | sub_889820/... | sub_EF7BA0 | 1 byte (sub_EEA860) |
 | 2010 | sub_884880/... | sub_EF2BE0 | 1 × int32 = 4 bytes |
 | 2020s | ... | ... | see ANALYSIS/PCG_WRITER_MAP.tsv |
 
 ### Unverified RMI count
 
-Of the 890 PCG RMIs (2001–2890), 20 RMIs above (2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020) are fully decomposed; ~868 remaining writers are mapped to writer functions but schemas are NOT yet decomposed. The map is at ANALYSIS/PCG_WRITER_MAP.tsv (891 rows: rmi_id / sub_addr / writer).
+Of the 890 PCG RMIs (2001–2890), 74 RMIs above (2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038, 2039, 2040, 2041, 2042, 2043, 2044, 2045, 2046, 2047, 2048, 2049, 2050, 2051, 2052, 2053, 2054, 2055, 2056, 2057, 2058, 2059) are fully decomposed; ~866 remaining writers are mapped to writer functions but schemas are NOT yet decomposed. The map is at ANALYSIS/PCG_WRITER_MAP.tsv (891 rows: rmi_id / sub_addr / writer).
 
 ### Server-side guidance for PCG
 
