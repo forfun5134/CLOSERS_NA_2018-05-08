@@ -13,7 +13,9 @@ This directory contains the complete reverse-engineering documentation for the C
 | `GAME_FLOW.md` | Login address (LOGIN_ADDRESS.lad), connect flow (ProudC2S 64001–64019 → ProudS2C 63001–63019), game state machine (states 2,3,4,7,9,8,30,32), singleton table, event handlers, game log ids |
 | `SERVER_SPEC.md` | ⭐ Server-side implementation guide — ProudC2S handshake, EmergencyC2S, PCM/CWC2CR/ProudC2C schemas, CByteBuffer internals, PCG dispatch pattern, PCL login schema, game-state machine, SendOptions struct, wire framing & CByteBuffer layout, authoritative server-side implementation guide. Contains Appendix A–P. |
 | `PCG_WRITER_MAP.tsv` | ⭐ 890-RMI PCG writer mapping (RMI ID, sub_addr, writer function) — TSV, 891 rows |
+| `PCG_WRITER_SHAPES.tsv` | ⭐ 882-writer PCG shape summary (writer function, primitives used, RMI count, sample RMI IDs) — auto-generated from CW.EXE.c |
 | `PCG_WRITER_MAP.tsv` | ⭐ 890-RMI PCG writer mapping (RMI ID, sub_addr, writer function) — TSV, 891 rows |
+| `PCG_WRITER_SHAPES.tsv` | ⭐ 882-writer PCG shape summary (writer function, primitives used, RMI count, sample RMI IDs) — auto-generated from CW.EXE.c |
 
 ## Quick reference — connection endpoint
 
@@ -53,7 +55,7 @@ Each RMI has 2 Proxy overloads (unicast + broadcast) and 1 Stub handler.
 ✔ Send path: `IRmiProxy::sub_15A9F00` called via vftable idx 3 (byte offset 12)
 ✔ RMI ID writer: `sub_863390(buffer, ID)` → 2-byte int16 LE
 ✔ String encoding: int32 count + UTF-16LE bytes
-✔ **PCG schema table (2001–2890) — 890 RMIs mapped to their writer function** (Appendix J)
+✔ **PCG schema table (2001–2890) — 890 RMIs mapped to their writer function; 882 shapes summarized** (Appendix J + ANALYSIS/PCG_WRITER_SHAPES.tsv)
 ✔ **PCM schema table (6001–6033) — all 33 RMIs verified** (Appendix G)
 ✔ **PCL schema table (9001–9030) — all 30 RMIs verified** (Appendix D)
 ✔ **CWC2CR schema table (5001–5023) — verified** (Appendix H)
