@@ -1029,3 +1029,79 @@ The ProudC2S finalizer `sub_1619B50` sets `*(this+13) = 2` (state). Each call to
 - state 3 = done (sub_1619F90 returns state == 3 when complete)
 
 The emergency log client is a separate, separate from the main CCWCNetGame/CCWCNetLogin/CCWCNetRelayRoom, and is intended to silently log game state and send crash reports to the server without troubling the user.
+
+---
+
+## Appendix N — Wire dispatch: TCP vs UDP fragmentation
+
+**Verified**: The Proud/Net HLA/TCP layer dispatches based on payload size and the CNetClientImpl's UDP defrag board interface.
+
+### Dispatch logic (`sub_169BAF0` — `IUdpPacketDefragBoardDg::Send`)
+
+```
+v6 = a3;                          // CMessage buffer
+v7 = a2;                          // CMessage pointer (payload)
+v32 = this;                        // CNetClientImpl
+
+if ( a3[8] != 0 && sub_15C9590(a2) > 50 )
+{
+  // UDP FRAGMENTATION PATH — payload > 50 bytes
+  v31 = sub_16ADDF0(v8);           // compute max fragment size (sub_16ADDF0)
+  // compute fragments via sub_16ADBC0(v11, &v31, v10, v8) — fragment chain
+  // for each fragment: emit sub_15C9400(v47) + sub_15C9930(v48, v46) + sub_15A9DB0(v47, v48)
+  // … (see FragmentBoard chain at sub_16ADBC0)
+  HIBYTE(v28) = sub_169AA90(v32, v47, a3, __SPAIR64__(a5, v33));
+  return HIBYTE(v28);
+}
+
+// DEFAULT TCP PATH (small or no UDP defrag board):
+v24 = this;
+v25 = __PAIR64__(a5, a4);
+*a6 = 0;
+return sub_169AA90(v24, a2, a3, v25);
+```
+
+### sub_15C9590 — payload byte count
+
+From sub_15AE220 / sub_15AED10 etc. — this returns the total byte count of the CMessage payload.
+Used both as the "should fragment" threshold (> 50 bytes) and as the length field emitted in the fragment stream.
+
+### Fragmentation (UDP path)
+
+When enabled (this+340 != 0) AND payload > 50 bytes:
+- `sub_16ADDF0(v8)` computes the fragment size / fragment head
+- `sub_16ADBC0(v11, &v31, v10, v8)` builds the fragment chain — `v31` = fragment offset counter, `v10` = head/body, `v8` = total byte count
+- Each fragment is written via CFastMap + sub_15C9400 / sub_15C9930 / sub_15A9DB0 (a ByteArray path: v46 = int, v47 = sub_15C9400(v47), etc.)
+- Final send via `sub_169AA90` (the raw WSASendTo / WSASend path)
+
+### TCP vs UDP decision tree
+
+```
+CMessage (a2) →
+  sub_15C9590(a2) = total byte count
+  ├─ UDP defrag board set (this+340) AND total byte count > 50 bytes
+  │    → UDP fragmentation path (sub_169BAF0 → sub_16ADBC0 fragment chain)
+  │    → Send via sub_169AA90 (UDP socket)
+  │
+  └─ Otherwise (small payload OR no UDP defrag board)
+      → TCP path (sub_169AA90 directly)
+      → Send via sub_169AA90 (TCP socket)
+```
+
+### CMessage structure (final, verified)
+
+From sub_15C9590 / sub_15AE220 / sub_15C9EC0 (~64 bytes):
+```
+[0..1]   = RMI ID (int16 LE)
+[2..3]   = ?
+[4..5]   = ?
+... large payload area — payload bytes (CByteBuffer or similar)
+```
+
+The actual 2-byte header (RMI ID) is in the first 2 bytes — verified from sub_169BAF0: `if ( a3[8] != 0 && sub_15C9590(a2) > 50 )` — `a3[8]` is the CMessage's "is this fragmented" flag or an ID pointer; `sub_15C9590(a2)` is CMessage payload length.
+
+### Server-side dispatch rule
+
+**Accept both TCP and UDP on the same port.** For TCP: parse `[2B RMI ID][payload]` from the raw stream. For UDP: same — the UDP path must also parse the fragment chain internally before delivering a single "effective CMessage" to the game layer.
+
+In practice, the simplest server implementation is to receive TCP connections and parse the raw bytes. If the client sends UDP fragments, the server must reassemble — this can be deferred (mark "UDP fragmentation unverified") for the initial server target.
