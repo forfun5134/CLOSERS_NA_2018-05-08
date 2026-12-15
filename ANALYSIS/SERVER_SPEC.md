@@ -791,3 +791,53 @@ The C2C Stub overrides (4/4) are Proud::CNetClientImpl::C2CStub::sub_15F8B00-sty
 ### ProudC2C Stub overrides
 
 8/8? Actually: ProudC2C stub has 8 handlers spanning 65001-65004 (2 overloads each). Override count not verified — needed for completeness.
+
+---
+
+## Appendix J — PCG Proxy schema table (890 RMIs)
+
+All 890 PCG RMIs (2001–2890) have been mapped to their writer functions. The full mapping is in `ANALYSIS/PCG_WRITER_MAP.tsv` (one TSV entry per RMI ID — RMI ID / Proxy method / Writer).
+
+**Summary**:
+- 8 RMI IDs use the trivial stub `unknown_libname_XXXX` (empty payload, host only): 2003, 2075, 2199, 2207, 2208, 2388, 2390, 2495
+- 882 RMI IDs use one of ~720 distinct ProudNet writer functions
+
+**Common writer categories** (from the unique writers above):
+- `EF2660` — int64 + 3× int32 (PCG 2002)
+- `F0DE30` — count + N × 56B struct (PCG 2001)
+- `EF2820 / EF2840` — 1 byte (PCG 2008/2009)
+- `EF2860` — int32 + int16 (PCG 2012)
+- `F0DF20` — int32 array + string (PCG 2013)
+- `EF2890 / EF2900 / EF2940 / EF2970 / EF29B0 / EF29D0 / EF2A00 / EF2A20 / EF2A40 / EF2A70 / EF2A90 / EF2AB0 / EF2AD0 / EF2AF0 / EF2B20 / EF2B40 / EF2B80 / EF2BB0` — 1-int32 or 1-float writes
+- `F0DFC0 / F0DF60 / F0DF20` — int32 array + string variants
+- `F2B100` — float[] + map + int64/int32 (PCG 2004)
+- `F0E000` — int32[] + string
+- `EF38F0 / EF3910 / EF3960 / EF39D0 / EF3A40 / EF3A60 / EF3A80 / EF3AA0 / EF3AD0 / EF3AF0 / EF3BB0 / EF3BE0 / EF3C40 / EF3C60 / EF3D70 / EF3D90 / EF3DD0 / EF3DF0 / EF3E60 / EF3EC0 / EF3F50 / EF3F70 / EF40C0 / EF4010 / EF4040 / EF4060 / EF4080 / EF40A0 / EF40E0 / EF4100 / EF4120 / EF4150 / EF4170 / EF4190 / EF41B0 / EF41D0 / EF41F0 / EF4230 / EF4270 / EF42B0 / EF42D0 / EF4300 / EF4320 / EF4350 / EF4380 / EF43A0 / EF43C0 / EF43E0 / EF4430 / EF4460 / EF4480 / EF44A0 / EF44C0 / EF44F0 / EF4530 / EF44C0 / EF4BC0 / EF4BF0 / EF4C10 / EF4C30 / EF4C60 / EF4C90 / EF4CB0 / EF4D30 / EF4D70 / EF4DA0 / EF4EF0 / EF4F20 / EF4F70 / EF4FF0 / EF45A0 / EF45C0 / EF4640 / EF46C0 / EF4750 / EF47D0 / EF47F0 / EF48D0 / EF4900 / EF5440 / EF5460 / EF52D0 / EF5320 / EF5380 / EF5480 / EF54B0 / EF5510 / EF5570 / EF55C0 / EF5610 / EF5660 / EF56C0 / EF5710 / EF5760 / EF57B0 / EF57F0 / EF5850 / EF58D0 / EF58F0 / EF5940 / EF5970 / EF59B0 / EF59D0 / EF5A60 / EF5AA0 / EF5B00 / EF5B60 / EF5BC0 / EF5C20 / EF5CA0 / EF5AA0 / EF7FE0 / EF8020 / EF8050 / EF8090 / EF8370 / ... — various 1-4 int32 / 1 float / 1 string / 1 int64 / 1 int16 / 1 bool writes
+
+**For the simplest implementation**:
+- PCG 2001–2010: each writer is a simple primitive (1-3 ints or float) — see the map
+- PCG 2011+: most are struct writers with 1-6 primitives — verify each (e.g. via `sed -n '<line>' CW.EXE.c` in WRITER_PRIMITIVES.md)
+
+### PCG handler dispatch sub-manager table (highest-value for server)
+
+| Sub-manager | Used by (sample Log IDs) | Server role |
+|------------|--------------------------|-------------|
+| sub_7ED420(this, 2071, 0) | PCG 2001+ handlers | Logs game state transition (with ID) |
+| sub_7ED420(this, 2150, 0) | PCG sub-handlers | Logs unit-creation event (ID=2150) |
+| sub_9BCCD0() | 519 / 890 handlers | Resolves game-engine object (sub_9B...xxx) called internally |
+| sub_9E62C0(v, a1, a2, a5) | 1000150-style handlers | Unit/action post-dispatch |
+| sub_9E1ED0(v, a1, a2, a5) | 1000149 | Unit/action post-dispatch |
+| sub_9E1FE0(v, a1, a2, a5) | 1000153 | Unit/action post-dispatch |
+| sub_9DAB60(v, a1, a2, a5) | 1000150 | Unit/action post-dispatch |
+| sub_9D7950(v, a1, a2, a5) | 1000151 | Unit/action post-dispatch |
+| sub_9BB980(a1, a2, a5) | 1000152 | Unit/action post-dispatch |
+| sub_9BBAB0(p, a3) | 1090019 | Unit/action post-dispatch (single int) |
+| sub_9E62C0(v, a1, a2, a5) | 1000147 | Unit/action post-dispatch |
+| sub_9CAEB0(v, a1, a2, a5) | 1000148 | Unit/action post-dispatch |
+| sub_9D8A10(v, a1, a2, a5) | 1090016 | Unit/action post-dispatch |
+| sub_9E62C0(v, a1, a2, a5) | 1000147 | Unit/action post-dispatch |
+
+**Server role for PCG 2001–2890**:
+1. Always return 1 (ack) so the client does not block.
+2. For state machine enforcement: log + verify; forward only to your implemented game logic (or skip entirely).
+3. Most server-side game logic this server will implement lives in PCM 6001–6033 + PCL 9001–9030 (login flow) + a small set of PCG messages — not in all 512 CCWCNetGame overrides.
