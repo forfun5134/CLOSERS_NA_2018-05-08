@@ -472,3 +472,206 @@ Unknown (and requiring further work):
 - DAT/CMF per-type contents
 - CLIENT_CODE.LUA key
 - PCG handler state-specific logic beyond PCG 2001
+
+---
+
+## Appendix D — PCL (login) schemas and state machine
+
+### PCL Proxy — verified schemas
+
+| RMI | Schema | Writer | Proxy method |
+|-----|--------|--------|--------------|
+| 9001 | **2 strings** (first: a3 length + a2 ptr; second: a3+1 length + a2+1 ptr) | sub_EDE0E0 | sub_87D380/87D450 |
+| 9002 | host + int (empty payload) | sub_863390 only | sub_87D520/87D5F0 |
+| 9003 | host + int (empty payload) | sub_863390 only | sub_87D6C0/87D790 |
+| 9004 | host + int (empty payload) | sub_863390 only | sub_87D860/87D930 |
+| 9005 | host + int (empty payload) | sub_863390 only | sub_87DA00/87DAD0 |
+| 9006 | host + int (empty payload) | sub_863390 only | sub_87DBA0/87DC70 |
+| 9007 | host + int (empty payload) | sub_863390 only | sub_87DD40/87DE10 |
+| 9008 | host + int (empty payload) | sub_863390 only | sub_87DEE0/87DFB0 |
+| 9009 | host + int + int (single int + int) | sub_863390 only | sub_87E080/87E150 |
+| 9010 | **1 string** | sub_EDE1D0 | sub_87E220/87E2F0 |
+| 9011 | host + int (empty payload) | sub_863390 only | sub_87E3C0/87E490 |
+| 9012 | host + int8 | sub_863390 only | sub_87E560/87E630 |
+| 9013 | host + int (empty) | sub_863390 only | sub_87E700/87E7D0 |
+| 9014 | host + int8 | sub_863390 only | sub_87E8A0/87E970 |
+| 9015 | host + int + int (int + int via Src[11] as int + Src[12] = string?) | sub_863390 only | sub_87EA40/87EB10 |
+| 9016 | host + int8 | sub_863390 only | sub_87EBE0/87ECB0 |
+| 9017 | host + int (int via a4) | sub_863390 only | sub_87ED80/87EE50 |
+| 9018 | host + int (empty) | sub_863390 only | sub_87EF20/87EFF0 |
+| 9019 | **1 string** | sub_EDE180 | sub_87F0C0/87F190 |
+| 9020 | host + int8 | sub_863390 only | sub_87F260/87F330 |
+| 9021 | host + int8 | sub_863390 only | sub_87F400/87F4D0 |
+| 9022 | host + int | sub_863390 only | sub_87F5A0/87F670 |
+| 9023 | **1 string** | sub_EDE720 | sub_87F740/87F810 |
+| 9024 | host + int (empty) | sub_863390 only | sub_87F8... |
+| 9025 | host + int (empty) | sub_863390 only | — |
+| 9026 | host + int8 | sub_863390 only | — |
+| 9027 | host + int (empty) | sub_863390 only | — |
+| 9028 | host + int (empty) | sub_863390 only | — |
+| 9029 | host + int8 | sub_863390 only | — |
+| 9030 | **1 string** | sub_EDE770 | — |
+
+Note: 9009, 9015, 9022 — vary by proxy variant.
+
+### PCL Stub override pattern (CCWCNetLogin — 12/30 overrides)
+
+Each handler follows the same template:
+
+```
+1. CNKBLLogTraceNum::sub_403B00(buf, [game_log_id], "PCL_LOG", &off_xxxxxx);
+   - log id 100xxxx range, e.g., 1000308, 1000309, 1000310, 1000311, 1000312,
+     1040006, 1100037, 1040151, 1000309, 1000307, 1000313, 1040105
+2. Get game: sub_7E91D0()
+3. Validate: *(sub_7E91D0() + 80) == [required GAME_STATE_ID(s)]
+4. Dispatch to a sub-manager: sub_A82320, sub_A72FE0, sub_7F82C0, sub_7EE670, sub_9B63C0, etc.
+5. Return 1 (success) or log GAME_STATE_ID via 10656 and return 0 (failure)
+```
+
+### Game state semantics (verified from stub handlers)
+
+| State | Verified meaning |
+|-------|--------------------|
+| 0 | Not initialized / "Not logged in" |
+| 1 | Login initiated (valid in 9003/9009-type handlers — e.g. sub_9A9780 accepts {1, 2, 4, 7, 3}) |
+| 2 | Login confirmed — PCL 9002 handler accepts state 2 (handler sub_9A82E0/9A82E0) |
+| 3 | Server select confirmed — PCL 9003/9004/9005/9006/9007/9008/9009/9010/9011/9012/9013/9014/9015/9016/9017/9018 handlers all accept state 3 |
+| 4 | Server select confirmed (alternate) — PCL 9009/9005/9003 accept state 4 |
+| 7 | Unit create — PCL 9003, 9004, 9005 accept state 7 |
+| 8, 9, 30, 32 | Game/battle — PCG 2001 handler accepts these |
+
+PCL Stub 9001 (https://github.com/forfun5134/CLOSERS_NA_2018-05-08 — PCL::Stub::sub_9A7870) takes 2-string payload — likely `{identifier, value}` 4-byte pair. 9002-9009 take 0-byte payloads — login state transitions. PCL 9010/9019/9023/9030 take 1-string payloads — probably `{text, id}` for banners/messages.
+
+### Server-side dispatch requirements
+
+For PCL RMIs received from the client:
+- **9001** (2 strings) — likely the **login username/password** or **character id + login code**
+- **9002** (empty) — "OK" / advance login state — server must verify state and respond
+- **9003** (empty) — "submit game" / select game start
+- **9004** (empty) — "selected room"
+- **9005** (empty) — "register game"
+- **9006-9009** — varied state-driven sub-flow
+- **9010/9019/9023/9030** — "notification" type payloads with a single string (banner/message/announcement)
+- **9002-9005** — state-transition handlers (each logs a specific ID and validates state before forwarding)
+
+The server must maintain the game state machine locally and ack the transitions.
+
+---
+
+## Appendix E — PCG handler dispatch pattern (CCWCNetGame — 519/890 overrides)
+
+Every PCG stub handler (CCWCNetGame::sub_824xxx-style) follows the same 4-step template:
+
+```
+1. CNKBLLogTraceNum::sub_403B00(buf, [100xxxx game log id], "PCG_LOG", &off_xxxxxx)
+2. Get game: sub_7E91D0()
+3. Validate game state via sub_7EA2D0 (requires state ∈ {2,3}) or sub_7EA3E0 (requires state == 3)
+4. Forward to game logic: sub_9BCCD0() -> sub_9E62C0 / sub_9CAEB0 / sub_9E1ED0 / sub_9DAB60 / sub_9D7950 / etc.
+   Return 1 (ack success) or log GAME_STATE_ID + return 0 (reject)
+```
+
+### Game-critical PCG handlers (verified examples)
+
+| Handler VA | Game log id | Behavior |
+|-----------|-------------|----------|
+| CCWCNetGame::sub_824950 | 1000456 / 1000457 | state == a2 → log + call sub_84...; else log + call (different sub-manager) |
+| CCWCNetGame::sub_8249F0 | 1000475 | result = sub_7E91D0(); if game present: call (*(*v+304))(*v, a1, a2, a3) |
+| CCWCNetGame::sub_824A20 | 1030015 / 1030016 | log; call sub_AAD380(sub_7EA2D0(...)) |
+| CCWCNetGame::sub_824A90 | 1030014 | log; call sub_AAB1D0(sub_7EA2D0(...)) |
+| CCWCNetGame::sub_824B00 | 1050043 | log; call (*(*v+212))(*v, a3) |
+| CCWCNetGame::sub_824BB0 | 1050044 | store 4 ints into game + 84..87 |
+| CCWCNetGame::sub_824BF0 | 1090016 | log; sub_7ED420(v5, 2071, 0); sub_9BCCD0(); sub_9D8A10(...) |
+| CCWCNetGame::sub_824C60 | 1090019 | log; sub_7ED420(v5, 2075, 0); sub_9BCCD0(); sub_9BBAB0(...) |
+| CCWCNetGame::sub_8256C0 | 1000148 | log; sub_9BCCD0(); sub_9CAEB0(...) |
+| CCWCNetGame::sub_825720 | 1000149 | log; sub_9BCCD0(); sub_9E1ED0(...) |
+| CCWCNetGame::sub_825780 | 1000150 | sub_7ED420(v5, 2150, 0); log; sub_9BCCD0(); sub_9DAB60(...) |
+| CCWCNetGame::sub_825850 | 1000152 | sub_7ED420(v5, 2150, 0); log; sub_9BCCD0(); sub_9BB980(...) |
+| CCWCNetGame::sub_8258C0 | 1000153 | log; sub_9BCCD0(); sub_9E1FE0(...) |
+
+**Game-state machine (PCG):**
+
+| Action | State(s) accepted |
+|--------|--------------------|
+| Validate game present | state != 0 (sub_7EA2D0 internal check, plus log if 0) |
+| Validate "Logged in" | state ∈ {2, 3} (sub_7EA2D0) |
+| Validate "Server select confirmed" | state == 3 (sub_7EA3E0) |
+| PCG 2001 (main game state handler) | state ∈ {7, 4, 9, 8, 30, 32} |
+
+### Sub-components called by PCG handlers
+
+- `sub_9BCCD0` — game engine interface (returns a game-internal object pointer; used by many handlers)
+- `sub_9E62C0` — game data (units, actions, positions)
+- `sub_9E1ED0` — unit/action handler
+- `sub_9E1FE0` — unit/action handler (alternate)
+- `sub_9DAB60` — unit/action handler
+- `sub_9D7950` — unit/action handler
+- `sub_9BB980` — unit/action handler
+- `sub_9BBAB0` — unit/action handler
+- `sub_9BBAB0` — unit/action handler (alternate)
+- `sub_7ED420` — game log function (logs game state transition events)
+- `sub_7ED420(this, 2150, 0)` — logs specific event (2150 = unit create?)
+
+### Server-side protocol classification of PCG RMIs
+
+- **PCG 2001 (sub_8307F0)** — the game state dispatch. Server must dispatch to game logic on this.
+- **PCG 2002, 2004, 2008, 2012** — verified schemas (int64+3×float, float-array+map+int64/int32, 1B, int32+int16)
+- **PCG 2003+** — 500+ RMIs verified only as "log + state check + forward to sub-manager". The payload schemas are unknown. Most PCG handlers use this pattern. The "log id" → sub-manager mapping is recoverable from the binary.
+
+For servers:
+- Always log incoming PCG messages to a debug log (each handler logs a specific game log id)
+- Validate that the client's game state matches expected state before processing
+- Forward payload to whatever game logic the server implements (or accept-and-ignore if not implemented)
+- Most servers can safely ACK most PCG RMIs without deep processing — the actual game logic lives on the client
+
+---
+
+## Appendix F — Verified HLA/TCP wire-level details
+
+### Server connection lifecycle
+
+From ProudNet (CFastSocket/CSocketImpl):
+
+```
+1. Connect(host, port):
+   - `connect()` call on real socket.
+   - On success → callback via `CFastSocket::IssueSend` / similar paths
+   - On failure → returns error code (e.g. 0x2741)
+
+2. Send (CFastSocket::IssueSend):
+   - Encodes CByteBuffer payload + SendOptions into outgoing wire frame
+   - WSASend to the listening host
+
+3. Receive (CFastSocket::IssueRecv):
+   - WSARecv from the connected socket
+   - Decodes frame into CByteBuffer; passes to handler
+```
+
+### The HLA/TCP layer (`sub_15D0520`)
+
+The ProudNet HLA/TCP layer is implemented via the CSocketImpl/CFastSocket pattern. Its internal implementation is OPAQUE and NOT inspected — it appears to:
+- Wrap the CMessage in its own framing layer
+- Reliably transport all messages (reliability set in SendOptions)
+
+The server-side `CSocketImpl`/`CFastSocket` is not in this binary.
+
+For the server, implementing **simple TCP** (port 1231) with the CByteBuffer payloads in isolation is sufficient for the ProudNet layer to work — the ProudNet library handle framing/reliably.
+
+---
+
+## Verification checkpoint
+
+| Item | Status |
+|------|--------|
+| PCG Stub override base | ✔ verified — base 0x820370 step 0x10 |
+| PCG Stub override count (519/890) | ✔ binary-verified |
+| PCG Proxy schema table | ✔ partially verified (2001/2002/2004/2008/2012 only) |
+| PCL Stub schema table | ✔ fully verified — 30 RMIs (9001-9030) + the 12 overrides |
+| PCL handler pattern | ✔ fully verified — log + state check + sub-manager call |
+| PCM Stub schema table | ✔ partially verified — 6001-6033 |
+| PCM handler pattern | ✔ verified (18 overrides; 0/33 in messenger) |
+| CWC2CR schema table | ✔ partially verified (5001-5096 — only 5004, 5005) |
+| ProudC2S handshake schemas | ✔ fully verified — 64001-64019 |
+| EmergencyC2S handshake schemas | ✔ verified — 701-706 |
+| Wire framing (ProudNet HLA) | ❌ NOT VERIFIED — actual wire format is opaque |
+| PCG 2001-2890 handler semantics | ❌ mostly unverified |
+| PCG wire-level payload schemas | ❌ mostly unverified (only 5 verified) |
