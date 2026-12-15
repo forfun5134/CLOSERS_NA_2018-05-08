@@ -897,10 +897,12 @@ The server MUST respond to PCM RMIs with acks and is allowed to push PCM message
 |--------|--------------|--------|--------|
 | 5001 | sub_864130/864200 | sub_F29960 | int64 + count + N × 40B structs (sub_F0B570 each, 40-byte OUTER element with embedded sub_EEF6E0 sub-elements) |
 | 5002 | sub_8642D0/8643A0 | sub_F0DE80 | count + N × 56B structs (sub_EEF7A0 each, 56B element) |
-| 5003 | sub_864470/864540 | (host only, no payload) | empty (host only) |
+| 5003 | sub_864470/864540 | sub_EF26B0 | int64 (8B) + 17×int32 (LE) + 3×u8 (LE packing) = 79 bytes (fixed) |
 | 5004 | sub_864610/8646E0 | sub_F0DE30 | count + N × 56B structs (sub_EEF7A0 each, 56B) |
-| 5005 | sub_8647B0/864880 | (host only, no payload) | empty (host only) |
-| 5006–5009 | sub_864950/864A20/864AF0/864BC0 | (host only) | empty |
+| 5005 | sub_8647B0/864880 | sub_EF2660 | int64 (LE) + 3×int32 (LE) = 20 bytes |
+| 5006 | sub_864950/864A20 | sub_EF2610 | int64 (LE) + 1 u8 = 9 bytes |
+| 5007 | sub_864AF0/864BC0 | sub_EF2640 | 1×int32 (LE) = 4 bytes |
+| 5008–5009 | (sub_864C90 etc.) | (host only) | empty |
 | 5010 | sub_864C90/864D60 | sub_F3B490 | string1 (UTF-16LE) + string2 (UTF-16LE) + F31440 (struct list, 96-byte int16 elements) + int32 (COERCE_INT — float-style) |
 | 5011–5017 | (sub_864E30 through sub_865CD0) | (host only, no payload) | empty |
 | 5018 | sub_865CD0/865DA0 | sub_EF4B10 | host only (or structure) |
