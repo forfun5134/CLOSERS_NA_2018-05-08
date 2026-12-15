@@ -940,9 +940,9 @@ From `sub_15D09E0` (`Proud::CFastSocket::ConnectEx`):
 ### Critical HLA/TCP constraints
 
 - The HLA/TCP layer **always** sends to the server over TCP (`SOCK_STREAM`)
-- SendOptions.byte2 (1204) — used to select between unicast (broadcast) vs global
-- SendOptions.byte8 (1204 == 2,3,4) — priority level (validated by `sub_15A9740`)
-- SendOptions.byte11 (1208) — reserved
+- `sub_15A9740` validates priority range (must be 2/3/4 if byte 36 == 0)
+- byte 9 = 1 (reliable flag)
+- bytes 40/48/49 = 1 (sent-flag defaults)
 - The vtable call from `sub_15A9F00` uses idx+20 (vtable offset) to send
 
 ### CMessage to wire — final encoding (verified)
