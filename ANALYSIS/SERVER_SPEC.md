@@ -986,12 +986,20 @@ sub_EFF6A0(a1, (a2 + 52));                                          // count (LE
                                                                     //   for each 4-byte element: 1 u8 + int16 (LE)
 ```
 Fixed: 4B int32 + 8B int64 + 4B int32 + 1B + 2B + 6B + 8B + 1B + 4B(count) + 4N int32 + 4B(count) + 3M bytes (where M = (end-start)/4) + 4B int32 + 1B u8 |
-| 2014 | sub_884F00/... | sub_EF2890 | 1 byte (int16 — see sub_863390) |
+| 2014 | sub_884F00/... | sub_EF2890 | int16 (sub_863390) = 2 bytes |
+| 2011 | sub_884A20/... | sub_EF2C00 | 1 × int32 (sub_EEABA0) = 4 bytes |
+| 2015 | sub_8850A0/... | sub_EF28B0 | int32 (a2[0]) + int16 (a2[4]) = 4 + 2 = 6 bytes |
+| 2016 | sub_885240/... | sub_EF28E0 | u8 (sub_EEA930 — 1 byte) |
+| 2017 | sub_8853E0/... | sub_EF2900 | 3 × int32 + int16 = 3*4 + 2 = 14 bytes |
+| 2018 | sub_885580/... | sub_EF2940 | int64 + int32 = 12 bytes |
+| 2019 | sub_885720/... | sub_EF2970 | 3 × int32 = 12 bytes |
+| 2020 | sub_8858C0/... | sub_EF29B0 | 1 × int32 = 4 bytes |
+| 2010 | sub_884880/... | sub_EF2BE0 | 1 × int32 = 4 bytes |
 | 2020s | ... | ... | see ANALYSIS/PCG_WRITER_MAP.tsv |
 
 ### Unverified RMI count
 
-Of the 890 PCG RMIs (2001–2890), 13 RMIs above (2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2012, 2013, 2014, 2015) are fully decomposed; ~877 remaining writers are mapped to writer functions but schemas are NOT yet decomposed. The map is at ANALYSIS/PCG_WRITER_MAP.tsv (891 rows: rmi_id / sub_addr / writer).
+Of the 890 PCG RMIs (2001–2890), 22 RMIs above (2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 20110+) are fully decomposed; ~868 remaining writers are mapped to writer functions but schemas are NOT yet decomposed. The map is at ANALYSIS/PCG_WRITER_MAP.tsv (891 rows: rmi_id / sub_addr / writer).
 
 ### Server-side guidance for PCG
 
