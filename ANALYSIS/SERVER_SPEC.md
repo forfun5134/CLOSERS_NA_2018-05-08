@@ -1408,6 +1408,45 @@ Fixed: 8 bytes.
 
 Server-pushed ack only — no payload.
 
+### IPC handshake frame sequence (verified structural, RMI ID per slot NOT enumerable from IPC path)
+
+The EmergencyC2S IPC bridge (`Proud::CEmergencyLogClient::sub_161A040`) performs the full handshake against the emergency log server. Structure:
+
+1. **Init** (`Proud::CEmergencyLogClient::sub_1619D60`):
+   - `Proud::IRmiStub::possible_ctor_or_dtor(this)` — vtable setup
+   - Resolve `EmergencyC2S::Proxy::vftable` and `EmergencyS2C::Stub::vftable`
+   - Attach Proxy to core: `(*(*v3 + 4))(v3, this + 28)`
+   - Connect: `(*(**(this + 24) + 8))(*(this + 24), this)`  (connect to emergency log server)
+   - Subscribe: `(*(**(this + 24) + 132))(*(this + 24), this + 16)`
+
+2. **IPC handler** (`Proud::CEmergencyLogClient::sub_161A040`) — 6 distinct RMI-like calls:
+   - `(*(a1[3] + 24))(a1+3, 1, &unk_1D347A0, result, &v24, &v23, &v22, result+20, result+14, result+16, &a5, a4, a3, a2)` — first call (proxy method at vtable idx offset 24)
+   - `(*(*v10 + 32))(a1+3, 1, &unk_1D347A0, v28, &v25, &pExceptionObject, &v27, &a8)` — second call (vtable idx offset 32)
+   - `(*(*v10 + 40))(a1+3, 1, &unk_1D347A0, v13+8, v13+16, v13+24, v13+32, v13+40, v13+48)` — third call (vtable idx offset 40)
+   - `(*(*v10 + 48))(a1+3, 1, &unk_1D347A0, v28, &a8, v14+108, v14+110)` — fourth call (vtable idx offset 48)
+   - `(*(*v10 + 56))(a1+3, 1, &unk_1D347A0, &a8, v16+2, v16+5)` — fifth call in loop over emergency log records (vtable idx offset 56)
+   - `(*(*v10 + 64))(v10, 1)` — final ack (vtable idx offset 64)
+
+   All calls take `(this, 1, &unk_1D347A0, ...)` where `unk_1D347A0` is the RMI bridge tag. **Exact RMI IDs per IPC slot are NOT enumerable from this path** — the IPC bridge is C#-constructed; EmergencyC2S::Proxy methods are RMI-ID-tagged (701/702/703/704/705/706 by suffix match, see Appendix O), but per-call slot → RMI ID mapping is NOT verified.
+
+3. **State machine** (`Proud::CEmergencyLogClient::sub_1619B50/60/90`):
+   - `sub_1619B50` — sets state = 2 on IPC connect (char, returns 1)
+   - `sub_1619B60` — sets state = 3 on emergency connected (connected)
+   - `sub_1619B90` — sets state = 2 on emergency disconnect
+   - `sub_1619BA0` — sets state = 2 on emergency connecting
+   - `sub_1619BB0` — returns current state (0/1/2/3); 3 = connected
+   - `sub_1619F90` — pumps state: invokes `(*(**(this+24) + 68))(*(this+24), 0)` (core pump); if state == 2, invokes `(*(**(this+24) + 60))(*(this+24))` (connect completion) and sets state = 3
+
+4. **Thread pump** (`sub_15F2780`):
+   - Worker thread (`QueueUserWorkItem`), given the EmergencyC2S JUnicode server URL
+   - Creates `Proud::CEmergencyLogClient` via `sub_1619D60(v1)`
+   - Builds emergency log payload via `sub_839C10` (builds UTF-16 string)
+   - Calls `sub_161A200(v3, v10, v11, v12)` — sends the emergency log via the EmergencyC2S Proxy
+   - While state != 3: pump via `sub_1619F90(v3)`, then sleep via `sub_15A6D50(10)` (10ms)
+   - Final cleanup: `(*(*v3 + 24))(v3, 1)` (disconnect)
+
+5. **Final ack** (EmergencyS2C::Proxy vtable idx +16): `sub_15F2150` returns the received S2C ack handler (matches any of EmergencyS2C::Stub methods — all auto-ack return 0).
+
 ---
 
 ## Appendix P — CWC2CR 5002/5004/5023 element layouts (verified)
