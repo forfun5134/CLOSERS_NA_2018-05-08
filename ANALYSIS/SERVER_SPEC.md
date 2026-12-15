@@ -959,7 +959,7 @@ ProudC2C::Stub has **4 handler methods** (sub_15D6060 / sub_15D6070 / sub_15D608
 | 2002 | sub_883B80/883C50 | sub_EF2660 | int64 (LE) + 3 × int32 (LE) = 20 bytes |
 | 2003 | sub_883D20/883DF0 | unknown_libname_8353 | empty (host only — no payload) |
 | 2004 | sub_883EC0/883FF0 | sub_F2B100 | float array (count + N × int32-coerced floats) + count + N × struct (list linked via ints 2,1,8) + int32 (a2[8]) + int32 (a2[9]) |
-| 2005 | sub_884060/... | sub_EF7AC0 | (not yet decomposed) |
+| 2005 | sub_884060/... | sub_EF7AC0 | int64 (a2[0..1]) + int64 (a2[2..3]) + string (a2[8] length + a2[9] pointer/inline) |
 | 2006 | sub_884200/... | sub_EF27E0 | 4 × int32 (LE) = 16 bytes |
 | 2007 | sub_8843A0/... | sub_EDE090 | 1 string (sub_15AFC70) — 4 bytes count + N×WCHAR (LE) |
 | 2008 | sub_884540/... | sub_EF2820 | 1 byte (sub_EEA860) |
