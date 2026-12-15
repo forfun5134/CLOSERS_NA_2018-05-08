@@ -1033,12 +1033,41 @@ Fixed: 4B int32 + 8B int64 + 4B int32 + 1B + 2B + 6B + 8B + 1B + 4B(count) + 4N 
 | 2057 | sub_8894E0/... | sub_F10180 | int32 + count + N × int64 + double-coerced int64 + string = 4 + 4 + 8N + 8 + 4 + 2M bytes |
 | 2058 | sub_889680/... | sub_F10230 | int32 + count + N × int64 = 4 + 4 + 8N bytes |
 | 2059 | sub_889820/... | sub_EF7BA0 | 1 byte (sub_EEA860) |
+| 2060 | sub_8899C0/... | sub_F2B240 | count + N × (int32 + count + N × int64 + double-coerced int64 + string) + 2 × double-coerced int64 (outer 64-byte structs) |
+| 2061 | sub_889B60/... | sub_EF7C20 | int32 + int16 (sub_863390) = 6 bytes |
+| 2062 | sub_889D00/... | sub_F102D0 | int32 + count + N × linked-list element (int64 ×2 + int32 + int16 ×2) |
+| 2063 | sub_889EA0/... | sub_EF7C50 | 1 byte (sub_EEAA00) |
+| 2064 | sub_88A040/... | sub_EF7C70 | int32 + u8 + int32 + u8 = 9 bytes |
+| 2065 | sub_88A1E0/... | sub_EF7CF0 | 1 × int32 = 4 bytes |
+| 2066 | sub_88A380/... | sub_F10280 | int32 + count + N × int32 = 4 + 4 + 4N bytes |
+| 2067 | sub_88A520/... | sub_EF7BC0 | 1 byte (sub_EEA860) |
+| 2068 | sub_88A6C0/... | sub_EF7BE0 | 2-byte u16 (sub_EEAD40) |
+| 2069 | sub_88A860/... | sub_EF7C00 | 1 × int32 = 4 bytes |
+| 2070 | sub_88AA00/... | sub_EF84A0 | int64 + int32 = 12 bytes |
+| 2071 | sub_88ABA0/... | sub_EF11E0 | u8 + 2 × int32 = 1 + 4 + 4 = 9 bytes |
+| 2072 | sub_88AD40/... | sub_EF1220 | int32 + u8 + 2 × int32 = 13 bytes |
+| 2073 | sub_88AEE0/... | sub_EF1260 | 3 × int32 = 12 bytes |
+| 2074 | sub_88B080/... | sub_EF12A0 | 5 × int32 = 20 bytes |
+| 2076 | sub_88B3C0/... | sub_EF12F0 | 1 × int32 = 4 bytes |
+| 2077 | sub_88B560/... | sub_F10CC0 | int64 + int32 + u8 + count + N × int32 = 17 + 4N bytes |
+| 2078 | sub_88B700/... | sub_F10D30 | int32 + int64 + count + N × int32 = 12 + 4 + 4N bytes |
+| 2079 | sub_88B8A0/... | sub_EF88D0 | 1 × int32 = 4 bytes |
+| 2080 | sub_88BA40/... | sub_EF88F0 | 1 byte (sub_EEA930 — u8) |
+| 2081 | sub_88BBE0/... | sub_EF8910 | 1 byte (sub_EEAA00) |
+| 2082 | sub_88BD80/... | sub_EF2EC0 | 1 × int32 = 4 bytes |
+| 2083 | sub_88BF20/... | sub_EF2EE0 | 2 × int32 = 8 bytes |
+| 2084 | sub_88C0C0/... | sub_EF2F10 | 1 × int32 = 4 bytes |
+| 2085 | sub_88C260/... | sub_F0E000 | count + N × int32 + string = 4 + 4N + 4 + 2M bytes |
+| 2086 | sub_88C400/... | sub_EF2F30 | 1 × int32 = 4 bytes |
+| 2087 | sub_88C5A0/... | sub_EF3810 | int64 = 8 bytes |
+| 2088 | sub_88C740/... | sub_F3B2C0 | int32 + u8 + sub_F31150 + count + N × int32 + 2 × int16 + count + linked-list of doubles |
+| 2089 | sub_88C8E0/... | sub_EF36F0 | 1 byte (sub_EEA860) |
 | 2010 | sub_884880/... | sub_EF2BE0 | 1 × int32 = 4 bytes |
 | 2020s | ... | ... | see ANALYSIS/PCG_WRITER_MAP.tsv |
 
 ### Unverified RMI count
 
-Of the 890 PCG RMIs (2001–2890), 59 RMIs above (2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038, 2039, 2040, 2041, 2042, 2043, 2044, 2045, 2046, 2047, 2048, 2049, 2050, 2051, 2052, 2053, 2054, 2055, 2056, 2057, 2058, 2059) are fully decomposed; ~831 remaining writers are mapped to writer functions but schemas are NOT yet decomposed. The map is at ANALYSIS/PCG_WRITER_MAP.tsv (891 rows: rmi_id / sub_addr / writer).
+Of the 890 PCG RMIs (2001–2890), 88 RMIs above (2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038, 2039, 2040, 2041, 2042, 2043, 2044, 2045, 2046, 2047, 2048, 2049, 2050, 2051, 2052, 2053, 2054, 2055, 2056, 2057, 2058, 2059, 2060, 2061, 2062, 2063, 2064, 2065, 2066, 2067, 2068, 2069, 2070, 2071, 2072, 2073, 2074, 2076, 2077, 2078, 2079, 2080, 2081, 2082, 2083, 2084, 2085, 2086, 2087, 2088, 2089) are fully decomposed; ~802 remaining writers are mapped to writer functions but schemas are NOT yet decomposed. The map is at ANALYSIS/PCG_WRITER_MAP.tsv (891 rows: rmi_id / sub_addr / writer).
 
 ### Server-side guidance for PCG
 
