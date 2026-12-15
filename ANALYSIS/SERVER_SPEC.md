@@ -48,7 +48,7 @@ All 19 C2S RMIs are confirmed (2 overloads each: unicast `+ (char a2, int a3, ..
 | 65001 | 0 | (empty payload) |
 | 65002 | 4 | int32 |
 | 65003 | 16 | int64 + int64 (double-coerced) |
-| 65004 | 24 | int64 + int64 + int32 + int64 (double-coerced) |
+| 65004 | 28 | int64 + int64 + int32 + int64 (double-coerced) |
 
 ### 1.4 ProudS2C (server → client)
 
