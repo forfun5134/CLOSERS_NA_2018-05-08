@@ -506,40 +506,40 @@ Unknown (and requiring further work):
 
 ### PCL Proxy — verified schemas
 
-| RMI | Schema | Writer | Proxy method |
+| RMI | Schema (in order) | Writer | Proxy method |
 |-----|--------|--------|--------------|
-| 9001 | **2 strings** (first: a3 length + a2 ptr; second: a3+1 length + a2+1 ptr) | sub_EDE0E0 | sub_87D380/87D450 |
-| 9002 | host + int (empty payload) | sub_863390 only | sub_87D520/87D5F0 |
-| 9003 | host + int (empty payload) | sub_863390 only | sub_87D6C0/87D790 |
-| 9004 | host + int (empty payload) | sub_863390 only | sub_87D860/87D930 |
-| 9005 | host + int (empty payload) | sub_863390 only | sub_87DA00/87DAD0 |
-| 9006 | host + int (empty payload) | sub_863390 only | sub_87DBA0/87DC70 |
-| 9007 | host + int (empty payload) | sub_863390 only | sub_87DD40/87DE10 |
-| 9008 | host + int (empty payload) | sub_863390 only | sub_87DEE0/87DFB0 |
-| 9009 | host + int + int (single int + int) | sub_863390 only | sub_87E080/87E150 |
-| 9010 | **1 string** | sub_EDE1D0 | sub_87E220/87E2F0 |
-| 9011 | host + int (empty payload) | sub_863390 only | sub_87E3C0/87E490 |
-| 9012 | host + int8 | sub_863390 only | sub_87E560/87E630 |
-| 9013 | host + int (empty) | sub_863390 only | sub_87E700/87E7D0 |
-| 9014 | host + int8 | sub_863390 only | sub_87E8A0/87E970 |
-| 9015 | host + int + int (int + int via Src[11] as int + Src[12] = string?) | sub_863390 only | sub_87EA40/87EB10 |
-| 9016 | host + int8 | sub_863390 only | sub_87EBE0/87ECB0 |
-| 9017 | host + int (int via a4) | sub_863390 only | sub_87ED80/87EE50 |
-| 9018 | host + int (empty) | sub_863390 only | sub_87EF20/87EFF0 |
-| 9019 | **1 string** | sub_EDE180 | sub_87F0C0/87F190 |
-| 9020 | host + int8 | sub_863390 only | sub_87F260/87F330 |
-| 9021 | host + int8 | sub_863390 only | sub_87F400/87F4D0 |
-| 9022 | host + int | sub_863390 only | sub_87F5A0/87F670 |
-| 9023 | **1 string** | sub_EDE720 | sub_87F740/87F810 |
-| 9024 | host + int (empty) | sub_863390 only | sub_87F8... |
-| 9025 | host + int (empty) | sub_863390 only | — |
-| 9026 | host + int8 | sub_863390 only | — |
-| 9027 | host + int (empty) | sub_863390 only | — |
-| 9028 | host + int (empty) | sub_863390 only | — |
-| 9029 | host + int8 | sub_863390 only | — |
-| 9030 | **1 string** | sub_EDE770 | — |
+| 9001 | 2 strings (string1: a2[4] length + a2[5] pointer/inline; string2: a2[11] length + a2[12] pointer/inline) | sub_EDE0E0 | sub_87D380/87D450 |
+| 9002 | int32 (a2[0]) | sub_EF2F50 | sub_87D520/87D5F0 |
+| 9003 | string1 (a2[4]/a2[5]) + string2 (a2[11]/a2[12]) + int64 (a2[14..15]) + string3 (a2[20]/a2[21]) + int32 (a2[23]) | sub_EF2F70 | sub_87D6C0/87D790 |
+| 9004 | string1 (a2[4]/a2[5]) + int64 (a2[8..9]) + string2 (a2[14]/a2[15]) + int32 (a2[17]) | sub_EF3050 | sub_87D860/87D930 |
+| 9005 | int64 (a2[0..1]) + string1 (a2[6]/a2[7]) + string2 (a2[13]/a2[14]) + int32 (a2[16]) | sub_EF3100 | sub_87DA00/87DAD0 |
+| 9006 | int64 (a2[0..1]) + string1 (a2[6]/a2[7]) + string2 (a2[13]/a2[14]) + string3 (a2[20]/a2[21]) + int32 (a2[23]) | sub_EF31B0 | sub_87DBA0/87DC70 |
+| 9007 | int64 (a2[0..1]) + string1 (a2[6]/a2[7]) + string2 (a2[13]/a2[14]) + int64 (a2[16..17]) + string3 (a2[22]/a2[23]) + int32 (a2[25]) | sub_EF33A0 | sub_87DD40/87DE10 |
+| 9008 | int64 (a2[0..1]) + string1 (a2[6]/a2[7]) + string2 (a2[13]/a2[14]) + int64 (a2[16..17]) + string3 (a2[22]/a2[23]) + int32 (a2[25]) | sub_EF33A0 | sub_87DEE0/87DFB0 |
+| 9009 | int32 (a2[0]) + int64 (a2[2..3]) + string (a2[8]/a2[9]) + int32 (a2[11]) + 1 byte (a2[12]) + int64 (a2[14..15]) + int16 (a2[16]) + 1 byte (a2[17]) + 1 byte (offset 69) + int32 (a2[18]) + 3×1 byte (offsets 76/77/78) | sub_EF35E0 | sub_87E080/87E150 |
+| 9010 | 1 string (a2[4]/a2[5]) | sub_EDE1D0 | sub_87E220/87E2F0 |
+| 9011 | int32 (a2[0]) | sub_EF3730 | sub_87E3C0/87E490 |
+| 9012 | 1 byte (a2[0]) | sub_EF3750 | sub_87E560/87E630 |
+| 9013 | count (a2[2]) + N × (u8 at +12 + u8 at +16 + string + int32 (v3[12]) + u8 at +52) — nested linked-list elements | sub_F0E090 | sub_87E700/87E7D0 |
+| 9014 | 1 byte (a2[0]) | sub_EF3B30 | sub_87E8A0/87E970 |
+| 9015 | 1 byte (a2[0]) + count (a2[3]) + N × (int16 (v3[6]) + nested sub_F0B1F0) + count (a2[7]) + M × (u8 at +16 + nested sub_EF1BC0) | sub_F29C60 | sub_87EA40/87EB10 |
+| 9016 | 1 byte (a2[0]) + int16 at offset 1 | sub_EF3770 | sub_87EBE0/87ECB0 |
+| 9017 | int32 (a2[0]) + string (a2[5]/a2[6]) + int16 (a2[8]) | sub_EF37A0 | sub_87ED80/87EE50 |
+| 9018 | int32 (a2[0]) | sub_EF2F30 | sub_87EF20/87EFF0 |
+| 9019 | 1 string (a2[4]/a2[5]) | sub_EDE180 | sub_87F0C0/87F190 |
+| 9020 | 1 byte (a2[0]) | sub_EF36D0 | sub_87F260/87F330 |
+| 9021 | 1 byte (a2[0]) | sub_EF9ED0 | sub_87F400/87F4D0 |
+| 9022 | int32 (a2[0]) | sub_EF9EF0 | sub_87F5A0/87F670 |
+| 9023 | 1 string (a2[4]/a2[5]) | sub_EDE720 | sub_87F740/87F810 |
+| 9024 | int32 (a2[0]) | sub_EF9F10 | sub_87F8E0/87F9B0 |
+| 9025 | 1 string (a2[4]/a2[5]) | sub_EDE770 | sub_87FA80/87FB50 |
+| 9026 | int32 (a2[0]) + 1 byte (a2[1]) | sub_EF9F30 | sub_87FC20/87FCF0 |
+| 9027 | 1 byte (a2[0]) | sub_EF9F60 | sub_87FDC0/87FE90 |
+| 9028 | int32 (a2[0]) | sub_EF9F80 | sub_87FF60/880030 |
+| 9029 | string1 (a2[4]/a2[5]) + int64 (a2[8..9]) + string2 (a2[14]/a2[15]) + int32 (a2[17]) | sub_EF3480 | sub_880100/8801D0 |
+| 9030 | string1 (a2[4]/a2[5]) + int64 (a2[8..9]) + string2 (a2[14]/a2[15]) + int32 (a2[17]) | sub_EF3530 | sub_8802A0/880370 |
 
-Note: 9009, 9015, 9022 — vary by proxy variant.
+Note: 9013 and 9015 are complex (nested linked-list elements). The unicast/broadcast overload pattern is identical (same writer, host field is unicast-vs-broadcast only).
 
 ### PCL Stub override pattern (CCWCNetLogin — 12/30 overrides)
 
