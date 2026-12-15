@@ -1404,9 +1404,32 @@ sub_EEAC70 × 2 // 2 × int32 (LE): 8 bytes
 ```
 Fixed: 8 bytes.
 
-### 751 (EmergencyS2C::Proxy)
+### 751 (EmergencyS2C::Proxy) — S2C push
 
-Server-pushed ack only — no payload.
+Server-pushed ack only — emitted after the handshake via `Proud::CEmergencyLogClient::sub_839B60` etc.
+Handler in `EmergencyS2C::Stub::sub_161A600` (line 3729115):
+
+```
+1. Read header via sub_15AF0E0(a2, v29) — v29[0] is the RMI ID (4 bytes).
+2. Validate v29[0] == 751 (only RMI ID handled).
+3. Set v4 = *(a2 + 28) — emergency record header (count/timestamp/CRC?).
+4. Set v5 = *a2 >> 3 — size word.
+5. Call (*(*v9 + 36))(v9, a2, off_1D1A21C) — S2C callback (idx +36 in core).
+6. If *(this + 13) != 0 and *(this + 12) == 0:
+   - Build UTF-16 string "Emergency log connected" via sub_87C250 / sub_859B60 / sub_859C10 / sub_15A6D80 / sub_83CCB0 / sub_15A6DB0 / sub_82FF00
+   - Call (*(v16 + 20))(this, v28, 751, v24, v25[0]) — S2C send via vtable idx +20.
+7. If (*(*this + 28))(this, v4, v35) == 0:
+   - Fallback: (*(**(this + 2) + 32))(*(this + 2), off_1D1A21C) — core fallback handler.
+8. If *(this + 12) == 0 && *(this + 14) != 0:
+   - (*(*this + 12))(this, &v30) — secondary callback.
+9. Return 1.
+```
+
+**Important finding:** there are no per-RMI extractors for EmergencyS2C — the only handler is `sub_161A600` (751), dispatching to the S2C log of the emergency server. No other `EmergencyS2C::Stub`-override handlers exist in the binary.
+
+**Wire-level S2C push** (server → client):
+- RMI ID 751 (single 4-byte int)
+- The 8 bytes at offset 28 of the message (`v28 = v4`) are the emergency log record header — contents NOT verified (only that they exist and are passed verbatim to the S2C callback).
 
 ### IPC handshake frame sequence (verified structural, RMI ID per slot NOT enumerable from IPC path)
 
