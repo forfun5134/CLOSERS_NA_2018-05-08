@@ -156,9 +156,9 @@ Note: `sub_1619BB0` reads `*(this+13)` — state values: 0=init, 1=connecting, 2
 | 6007 | sub_880E00 / sub_880ED0 | `int32 + 1 byte` | `sub_EFC0E0` |
 | 6008 | sub_880FA0 / sub_881070 | `int64 + 1 byte` | `sub_EFC110` |
 | 6009 | sub_881140 / sub_881210 | `int32 + int64 + 1 byte` | `sub_EFC140` |
-| 6010 | sub_8812E0 / sub_8813B0 | 1 byte + ... | — |
-| 6011 | sub_881480 / sub_881550 | `int32 + string` | — |
-| 6012 | sub_881620 / sub_8816F0 | `int64 + string` | — |
+| 6010 | sub_8812E0 / sub_8813B0 | `1 byte + string (a2[5]/a2[6])` | `sub_EFC180` |
+| 6011 | sub_881480 / sub_881550 | `int32` | `sub_EFC1E0` |
+| 6012 | sub_881620 / sub_8816F0 | `string1 + string2 + int64` | `sub_EFC200` |
 | 6013 | sub_8817C0 / sub_881890 | `int32` | `sub_EFC2B0` |
 | 6014 | sub_881960 / sub_881A30 | `string (a2[4]/a2[5] inline/pointer) + int64 (a2[8..9])` | `sub_EFC2D0` |
 | 6015 | sub_881B00 / sub_881BD0 | `string (a2[4]/a2[5]) + int64 (a2[8..9]) + 1 byte (a2[10])` | `sub_EFC340` |
@@ -836,12 +836,12 @@ For the server, implementing **simple TCP** (port 1231) with the CByteBuffer pay
 | 6007 | sub_880E00/880ED0 | sub_EFC0E0 | int32 (a2[0]) + 1 byte (a2[1]) |
 | 6008 | sub_880FA0/881070 | sub_EFC110 | int64 (a2[0..1]) + 1 byte (a2[2]) |
 | 6009 | sub_881140/881210 | sub_EFC140 | int32 (a2[0]) + int64 (a2[2..3]) + 1 byte (a2[4]) |
-| 6010 | sub_8812E0/8813B0 | sub_EFC180 | 1 byte (unsigned __int8) + string (unsigned __int8 + a2+5..a2+6 pointer) |
+| 6010 | sub_8812E0/8813B0 | sub_EFC180 | 1 byte (a2[0]) + string (length a2[5], pointer/inline a2[6]) |
 | 6011 | sub_881480/881550 | sub_EFC1E0 | int32 (a2[0]) |
-| 6012 | sub_881620/8816F0 | sub_EFC200 | string + string + int64 (verify) |
-| 6013 | sub_8817C0/881890 | sub_EFC2B0 | int32 (verify) |
-| 6014 | sub_881960/881A30 | sub_EFC2D0 | string + int64 (verify) |
-| 6015 | sub_881B00/881BD0 | sub_EFC340 | string (*(a2+16), *(a2+20)) + int64 (a2+32..36) + 1 byte (a2+40) |
+| 6012 | sub_881620/8816F0 | sub_EFC200 | string1 (a2[4]/a2[5]) + string2 (a2[11]/a2[12]) + int64 (a2[14..15]) |
+| 6013 | sub_8817C0/881890 | sub_EFC2B0 | int32 (a2[0]) |
+| 6014 | sub_881960/881A30 | sub_EFC2D0 | string (a2[4]/a2[5]) + int64 (a2[8..9]) |
+| 6015 | sub_881B00/881BD0 | sub_EFC340 | string (a2[4]/a2[5] inline/pointer) + int64 (a2[8..9]) + 1 byte (a2[10]) |
 | 6016 | sub_881CA0/881D70 | sub_EFC3C0 | sub_EFBE30: int64 (a2[0..1]) + int64 (a2[2..3]) + string1 (a2[4] pointer/inline, length a2[8], selector a2[9]>=8 → pointer) + int32 (a2[11]) + int64 (a2[12..13]) + 1 byte (a2[14]) + 2B int16 at +58 + string2 (a2[15] pointer/inline, length a2[19], selector a2[20]>=8 → pointer) + int32 (a2[22]) + 1 byte (a2[23]) + int32 (a2[24]) + 8B double-coerced int64 (a2[26..27], sub_EEAFB0) |
 | 6017 | sub_881E40/881F10 | sub_EFC3E0 | int64 (a2[0..1]) |
 | 6018 | sub_881FE0/8820B0 | sub_EFC400 | int64 (a2[0..1]) |
@@ -863,9 +863,9 @@ For the server, implementing **simple TCP** (port 1231) with the CByteBuffer pay
 
 **Note:** 6023/6024 are the most complex PCM messages. They include:
 - 6024: `int64 + int32 + int64 + 1B + int16 + string + int32 + int32 + double-coerced + int64`
-- 6023: `string + int64 + 1B + int16 + string + int32 + int32 + int64`
-- 6027: `int64 + count + N × 2-dword int64 array (each item has 2 dwords)`
-- 6028: same as 6027 plus a trailing `sub_F03E80` (probably a small struct)
+- 6023: `int32 + int64 + 1B + int16 + string + int32 + int32 + int64`
+- 6027: `int64 + count + N × int64 array (each item = 2 dwords)`
+- 6028: same as 6027 plus a trailing `sub_F03E80` (count + N × (string + int64))
 
 **The "string" writer (sub_15AFC70)** in all PCM cases:
 - 4-byte int32 length N (N is in WCHAR units, NOT bytes!)
