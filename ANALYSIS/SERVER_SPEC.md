@@ -276,7 +276,7 @@ For each game-level Proxy overload received:
 
 ### 6.7 Sending to the client
 - Use the same Proxy overloads (`(hostId, SendOptions*, payload)` for unicast; `(HostID[], count, SendOptions*, payload)` for broadcast)
-- The `SendOptions*` struct (80 bytes) must be filled with the same init values as the client
+- The `SendOptions*` struct (byte-typed buffer, ≥65 bytes; int32-indexed fields read by sub_15A9910) must be filled with the same init values as the client
 
 ---
 
@@ -461,7 +461,7 @@ For PCG 2001–2890 + PCM 6001–6033 + PCL 9001–9030 + CWC2CR 5001–5096:
 - XOREncrypt driver confirmed (mode 0 → scratch TLS, mode 1 → frees)
 - CByteBuffer writer confirmed (8-byte chunk layout, sub_15C9350)
 - IRmiProxy vtable at +12 confirmed as Send (called via `(*(*this + 12))(this, &host, 1, opts, payload, name, ID)`)
-- SendOptions struct confirmed: 80 bytes (`sub_15A9780` initializes `+40=1, +48=1, +49=1, +0=0, +1=0, +8=3, +9=1, +2=0, +17=0, +18=0, +64=0, +4=dword_1D19438, +3=dword_1D19430, +11=0`)
+- SendOptions struct confirmed (`sub_15A9780` init pattern): byte 0=0, byte 1=0, bytes 2-6=int32 at 3 = dword_1D19430 (or dword_1D19438 byte 4), byte 7=0, byte 8=3 (priority), byte 9=1 (reliable), byte 11=0, byte 17=0, byte 18=0, byte 40=1, byte 48=1, byte 49=1, byte 64=0
 - CByteBuffer write pattern: 2 bytes (int16 RMI ID) + payload (per-RMI schema)
 - CMessage read = [2B RMI ID] + payload (no additional header visible)
 

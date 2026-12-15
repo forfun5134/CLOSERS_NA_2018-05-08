@@ -65,7 +65,7 @@ Each RMI has 2 Proxy overloads (unicast + broadcast) and 1 Stub handler.
 ✔ **CWC2CR 5001 element layout — verified** (Appendix P: 40-byte outer element (sub_F0B570) with nested sub_EEF6E0 sub-element list)
 ✔ **ProudNet HLA/TCP wire framing — verified** (Appendix L: no magic header; SendOptions struct (80B, priority range 2-3, reliable flag=1); ProudC2S handshake call sequence (Appendix M); TCP vs UDP fragmentation decision (Appendix N))
 ✔ **ProudC2S handshake sequence — verified** (Appendix M: sub_15F2780 → sub_1619D60 (ctor) + sub_161A200 (init) + poll sub_1619BB0 until state==3 + (*(v3+24))(v3, 1))
-✔ SendOptions struct: 80 bytes at `CCWCNetGame +88` / `+168`, `sub_15A9780` init, priority range 2–4
+✔ SendOptions struct: byte-typed buffer (≥65 bytes) at `CCWCNetGame +88` / `+168`, `sub_15A9780` init, priority range 2–4
 ✔ `sub_15A9740` priority check (range 2–4 unless byte 36 set)
 ✔ Game master singleton: `sub_7E91D0()`; Net game singleton: `sub_82FA70()`
 ✔ `CCWCNetGame` layout (offsets +0/+2/+6/+11/+16/+42/+62/+88/+168)

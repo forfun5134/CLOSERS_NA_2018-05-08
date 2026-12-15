@@ -84,14 +84,14 @@ Send(hostIds, count, reliability, payload(ByteBuffer&), rmiIds, rmiId)
 
 - `hostIds`: `Proud::HostID` pointer
 - `count`: int (1 for unicast; N for broadcast)
-- `reliability`: `SendOptions*` (a 0x50/80-byte struct — **not** a plain enum). The Proxy wrapper passes a `SendOptions*` pointer as the 3rd arg.
+- `reliability`: `SendOptions*` (a byte-typed buffer of ≥65 bytes; int32-indexed fields read via sub_15A9910 at indices 8, 12, 16, 24, 28, 32, 36, 40, 48, 49, 56, 64, 68, 72) — **not** a plain enum. The Proxy wrapper passes a `SendOptions*` pointer as the 3rd arg.
 - `payload`: `ByteBuffer` descriptor (this[0]=0, this[1]=0, this[2]=0, this[3]=0, this[4]=0, this[5]=0, this[24]=0) behind which writers write
 - `rmiIds`: array of int16 (RMI IDs)
 - `rmiId`: int16 (the RMI being sent)
 
 From `sub_15A9740(int *this)` (called with the SendOptions pointer): if `*(this+9)==0` (i.e. byte offset 36) then `*(this+8)` (byte offset 32) must be in range **2..4** (engine-level priority is rejected). Else the check is skipped.
 
-`SendOptions` (the 80-byte struct at `CCWCNetGame +88` / `+168`, initialized by `sub_15A9780`):
+`SendOptions` (the byte-typed struct at `CCWCNetGame +88` / `+168`, initialized by `sub_15A9780`):
 
 | Bytes (in `_BYTE*`) | Field | Value (from `sub_15A9780`) |
 |--------------------|-------|--------------------------|
@@ -265,8 +265,8 @@ The server must implement the following, based on the Proxy call sites and handl
 - +16 PCM Proxy
 - +42 (reserved)
 - +62 (reserved)
-- +88 (SendOptions #1) — 80 bytes
-- +168 (SendOptions #2) — 80 bytes
+- +88 (SendOptions #1) — byte-typed buffer, ≥65 bytes
+- +168 (SendOptions #2) — byte-typed buffer, ≥65 bytes
 
 The game master (`sub_7E91D0()`) has `+80` = GAME_STATE_ID (used in `sub_8307F0` → valid states 7,4,9,8,30,32).
 
