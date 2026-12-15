@@ -1105,3 +1105,194 @@ The actual 2-byte header (RMI ID) is in the first 2 bytes — verified from sub_
 **Accept both TCP and UDP on the same port.** For TCP: parse `[2B RMI ID][payload]` from the raw stream. For UDP: same — the UDP path must also parse the fragment chain internally before delivering a single "effective CMessage" to the game layer.
 
 In practice, the simplest server implementation is to receive TCP connections and parse the raw bytes. If the client sends UDP fragments, the server must reassemble — this can be deferred (mark "UDP fragmentation unverified") for the initial server target.
+
+---
+
+## Appendix O — EmergencyC2S 701–706 schemas (fully verified)
+
+All EmergencyC2S writers use `sub_15AE120`/`sub_15ADC20` (init) + `sub_863390` (int16 magic/count prefix).
+Payload = RMI-specific writer. Send: unicast via vtable idx+12.
+
+### 701 (EmergencyC2S::Proxy::sub_161A8F0 / sub_161AA40)
+
+Wire layout:
+```
+sub_863390(701)            // 2-byte RMI ID marker (writes 2B int16) — outer dispatch
+sub_EEAE10    // int64 (LE)            : 8 bytes
+sub_161A420   // int32 (4B, LE)         : 4 bytes
+sub_EEAC70    // int32 (4B, LE)         : 4 bytes
+sub_EEAC70    // int32 (4B, LE)         : 4 bytes
+sub_15B0020   // UTF-16LE string        : [int32 count] + [N × WCHAR]   (≤ 0x100000 chars)
+sub_EEABA0    // int32 (4B, LE)         : 4 bytes
+sub_EEABA0    // int32 (4B, LE)         : 4 bytes
+sub_EEAC70    // int32 (4B, LE)         : 4 bytes
+```
+Fixed: 32 bytes + string (4 + 2N bytes).
+
+### 702 (sub_161AB90 / sub_161ACB0)
+
+Wire layout:
+```
+sub_863390(702)
+sub_161A420 × 4    // 4 × int32 (LE): 16 bytes
+sub_EEAC70         // int32 (LE):    4 bytes
+```
+Fixed: 20 bytes.
+
+### 703 (sub_161ADD0 / sub_161AF10)
+
+Wire layout:
+```
+sub_863390(703)
+sub_161A4F0 × 6    // 6 × int64 (LE): 48 bytes
+```
+Fixed: 48 bytes.
+
+### 704 (sub_161B060 / sub_161B180)
+
+Wire layout:
+```
+sub_863390(704)
+sub_EEAC70     // int32 (LE): 4 bytes
+sub_EEAC70     // int32 (LE): 4 bytes
+sub_EEAA00     // u8         : 1 byte
+sub_863390     // int16 (LE) : 2 bytes  (RMI-ID prefix — same 2B writer)
+```
+Fixed: 11 bytes.
+
+### 705 (sub_161B2A0 / sub_161B3A0)
+
+Wire layout:
+```
+sub_863390(705)
+sub_EEABA0     // int32 (LE): 4 bytes
+sub_EEAE10     // int64 (LE): 8 bytes
+sub_15B0020    // UTF-16LE string: [int32 count] + [N × WCHAR]
+```
+Fixed: 12 bytes + string (4 + 2N bytes).
+
+### 706 (sub_161B4A0 / sub_161B520)
+
+Wire layout:
+```
+sub_863390(706)
+sub_EEAC70 × 2 // 2 × int32 (LE): 8 bytes
+```
+Fixed: 8 bytes.
+
+### 751 (EmergencyS2C::Proxy)
+
+Server-pushed ack only — no payload.
+
+---
+
+## Appendix P — CWC2CR 5002/5004/5023 element layouts (verified)
+
+### 5001 (sub_F29960) — 20B element
+```
+sub_EEAE10    // int64 (LE)            : 8 bytes
+sub_15AFA60   // count int32 (LE)      : 4 bytes
+N × sub_F0B570 (40-byte element? no — Int64 + 2×int32 + ... see Appendix G)
+Fixed: 12 bytes + N×20B
+```
+
+### 5002 (sub_F0DE80) — 56B element
+```
+sub_15AFA60   // count int32 (LE)
+N × sub_EEF7A0 (56-byte element)
+```
+56B element layout (`sub_EEF7A0`):
+```
+Offset  Type  Field (LE)
+0       int32
+4       int32
+8       int16  (lower 2 bytes of int32 read at a2+8)
+10      u8     (lower byte of int32 read at a2+10)
+12      int32
+16      int32
+20      int32
+24      int32
+28      int32
+32      int32
+40      int32
+44      int32
+48      u8
+(49-55: padding)
+```
+Fixed wire: 4 bytes (count) + N × 56 bytes.
+
+### 5004 (sub_F0DE30) — 56B element (identical to 5002)
+```
+sub_15AFA60   // count int32 (LE)
+N × sub_EEF7A0 (56-byte element)  [same as 5002]
+```
+
+### 5003 (sub_EF26B0 / CWC2CR::Proxy::sub_864540)
+```
+sub_863390(5003)
+sub_EF26B0(v8, a5)
+```
+
+### 5023 (sub_F0DED0) — 40B element
+```
+sub_15AFA60   // count int32 (LE)
+N × sub_EEF6E0 (40-byte element)
+```
+40B element layout (`sub_EEF6E0`):
+```
+Offset  Type  Field (LE)
+0       int32
+4       int32
+8       int16  (lower 2 bytes of int32 read at a2+8)
+12      int32
+16      int16  (lower 2 bytes of int32 read at a2+16)
+18      u8     (lower byte of int32 read at a2+18)
+20      int32
+24      int32
+28      int16  (lower 2 bytes of int32 read at a2+28)
+30      int16  (lower 2 bytes of int32 read at a2+30)
+32      int16  (lower 2 bytes of int32 read at a2+32)
+34      u8     (lower byte of int32 read at a2+34)
+35      u8     (lower byte of int32 read at a2+35)
+36      u8     (lower byte of int32 read at a2+36)
+37      u8     (lower byte of int32 read at a2+37)
+```
+Fixed wire: 4 bytes (count) + N × 40 bytes.
+
+### 5010 (sub_F3B490) — string + struct + float
+
+```
+sub_863390(5010)            // 2B RMI ID marker
+sub_15AFC70 / sub_15B0020
+   string1 (UTF-16LE)
+sub_F31440(a1, a2+16)       // 40-byte struct
+   (sub_F31440 layout: int16 + ...)
+sub_EEAB70 / sub_EEAE00
+   float?  (1B? — need verification)
+```
+
+### 5020 (sub_F01520) — int64 + int32 array + int32 array
+
+```
+sub_863390(5020)
+sub_F01520     // 
+   sub_15AFA60 (count)
+   N × (sub_EEAE10 (8B int64) + sub_EEABA0 (4B int32) + sub_EEAA00 (1B u8) + sub_863390 (2B int16))
+   → 15 bytes per record
+   Plus 2 extra fields (sub_EEAE10 (8B int64) + sub_EEABA0 (4B int32) + sub_EEAA00 (1B u8))
+```
+
+### 5001 (sub_F29960) — 20B element
+
+```
+sub_15AFA60 (count)
+N × sub_F0B570 (20-byte element)
+```
+sub_F0B570 (20-byte element):
+```
+sub_EEAE10    // int64          : 8 bytes (offset 0-7)
+sub_EEABA0    // int32          : 4 bytes (offset 8-11) — hmm, need to verify
+...
+```
+
+See Appendix G for 5001 sub_F0B570 (20-byte element) details.
