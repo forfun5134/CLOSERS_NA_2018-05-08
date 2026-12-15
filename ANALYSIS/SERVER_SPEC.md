@@ -841,3 +841,27 @@ All 890 PCG RMIs (2001–2890) have been mapped to their writer functions. The f
 1. Always return 1 (ack) so the client does not block.
 2. For state machine enforcement: log + verify; forward only to your implemented game logic (or skip entirely).
 3. Most server-side game logic this server will implement lives in PCM 6001–6033 + PCL 9001–9030 (login flow) + a small set of PCG messages — not in all 512 CCWCNetGame overrides.
+
+---
+
+## Appendix K — CWC2CR (relay room) handler pattern
+
+The relay room handlers in `CCWCNetRelayRoom` (70/96 overrides) follow the same 4-step pattern:
+
+```
+1. CNKBLLogTraceNum::sub_403B00(buf, [100xxxx log id], "CWC2CR_LOG", &off_xxxxxx)
+2. Game-state validation: sub_7E91D0() or sub_7899D0() or sub_7EA4F0() / sub_7EA970()
+3. Forward to relay-room sub-logic (e.g. sub_54C050 / sub_54C180 / sub_6EC960 / sub_5BAAA0 / sub_52...)
+4. Return 1 (ack)
+```
+
+Sample CWC2CR handlers:
+- `sub_9AAF40` (CWC2CR 5000-series) — Log 1000425/1000426 (room join); `sub_7E91D0()` → `sub_7EA970(...)` → `sub_54C050(...)`
+- `sub_9AAF70` — Log 1000430; `sub_7E91D0()` → `sub_7EA970(...)` → `sub_54C180(...)`
+- `sub_9AAFA0` — Log 1000430; `sub_7E91D0()` + 196 != 0 → `sub_6EC960(...)`
+- `sub_9AB010` — Log 1000444; `sub_7899D0()` + `sub_7EA4F0()` → `sub_5BAAA0(...)`
+
+For the Server:
+- CWC2CR handlers only **log + state-validate + forward** — actual game logic is client-side
+- Server-side: log incoming CWC2CR RMIs, return 1 (ack) — most rooms work server-side just by acking
+- CWC2CR 5001/5002/5004/5010/5020/5023 have complex schemas (see Appendix H)
