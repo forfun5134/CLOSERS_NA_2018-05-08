@@ -846,20 +846,20 @@ For the server, implementing **simple TCP** (port 1231) with the CByteBuffer pay
 | 6017 | sub_881E40/881F10 | sub_EFC3E0 | int64 (a2[0..1]) |
 | 6018 | sub_881FE0/8820B0 | sub_EFC400 | int64 (a2[0..1]) |
 | 6019 | sub_882180/882250 | sub_EFC420 | string (a2[4], a2[5]) + int64 (a2[8..9]) |
-| 6020 | sub_882320/8823F0 | sub_EFC490 | int32 (a2[0]) + string (a2[6], a2[7]) + int64 (a2[10..11]) |
+| 6020 | sub_882320/8823F0 | sub_EFC490 | int32 (a2[0]) + string (length a2[6], pointer/inline a2[7]) + int64 (a2[10..11]) |
 | 6021 | sub_8824C0/882590 | sub_EFC500 | int64 (a2[0..1]) |
 | 6022 | sub_882660/882730 | sub_EFC520 | int32 (a2[0]) + int64 (a2[2..3]) |
 | 6023 | sub_882800/8828D0 | sub_EFC550 | int32 (a2[0]) + int64 (a2[2..3]) + 1 byte (a2[4]) + int16/byte (a2[4.5], sub_EEAAD0) + string (a2[9], a2[10]) + int32 (a2[12]) + int32 (a2[13]) + int64 (a2[14..15]) |
 | 6024 | sub_8829A0/882A70 | sub_EFC600 | int64 (a2[0..1]) + int32 (a2[2]) + int64 (a2[4..5]) + 1 byte (a2[6]) + int16/byte (a2[6.5], sub_EEAAD0) + string (a2[11], a2[12]) + int32 (a2[14]) + int32 (a2[15]) + sub_EEAFB0 (int64+float) (a2[17]) + int64 (a2[18..19]) |
-| 6025 | sub_882B40/882C10 | sub_EFC6D0 | int64 (a2[0..1]) + string (a2[6], a2[7]) |
-| 6026 | sub_882CE0/882DB0 | sub_EFC740 | int64 (a2[0..1]) + string (a2[6], a2[7]) |
+| 6025 | sub_882B40/882C10 | sub_EFC6D0 | int64 (a2[0..1]) + string (length a2[6], pointer/inline a2[7]) |
+| 6026 | sub_882CE0/882DB0 | sub_EFC740 | int64 (a2[0..1]) + string (length a2[6], pointer/inline a2[7]) |
 | 6027 | sub_882E80/882F50 | sub_F14AC0 | int64 (a2[0..1]) + count (a2[3]-a2[2] / 3) + N × int64 (a2[2..3], step 2) |
 | 6028 | sub_883020/8830F0 | sub_F14B20 | int64 (a2[0..1]) + count (a2[3]-a2[2] / 3) + N × int64 (a2[4..5] pairs) + sub_F03E80 (a2[6]): count (a2[1]-*a2 / 40) + N × (string (i[4]/i[5]) + int64 (i[8..9])) |
 | 6029 | sub_8831C0/883290 | sub_EFC7B0 | int64 (a2[0..1]) |
 | 6030 | sub_883360/883430 | sub_EFC7D0 | int64 (a2[0..1]) + int64 (a2[2..3]) |
-| 6031 | sub_883500/8835D0 | sub_EFC800 | int64 (a2[0..1]) + string (a2[6], a2[7]) |
-| 6032 | sub_8836A0/883770 | sub_EFC870 | int64 (a2[0..1]) + int64 (a2[2..3]) + string (a2[8], a2[9]) |
-| 6033 | sub_883840/883910 | sub_EFC960 | int64 (a2[0..1]) + string (a2[6], a2[7]) |
+| 6031 | sub_883500/8835D0 | sub_EFC800 | int64 (a2[0..1]) + string (length a2[6], pointer/inline a2[7]) |
+| 6032 | sub_8836A0/883770 | sub_EFC870 | int64 (a2[0..1]) + int64 (a2[2..3]) + string (length a2[8], pointer/inline a2[9]) |
+| 6033 | sub_883840/883910 | sub_EFC960 | int64 (a2[0..1]) + string (length a2[6], pointer/inline a2[7]) |
 
 **Note:** 6023/6024 are the most complex PCM messages. They include:
 - 6024: `int64 + int32 + int64 + 1B + int16 + string + int32 + int32 + double-coerced + int64`
