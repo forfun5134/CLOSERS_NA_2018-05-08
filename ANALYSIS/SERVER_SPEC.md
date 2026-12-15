@@ -669,7 +669,7 @@ For the server, implementing **simple TCP** (port 1231) with the CByteBuffer pay
 | PCL handler pattern | ✔ fully verified — log + state check + sub-manager call |
 | PCM Stub schema table | ✔ partially verified — 6001-6033 |
 | PCM handler pattern | ✔ verified (18 overrides; 0/33 in messenger) |
-| CWC2CR schema table | ✔ partially verified (5001-5096 — only 5004, 5005) |
+| CWC2CR schema table | ✔ verified (5001 sub_F0B570 40B outer element with nested EEF6E0 sub-elements; 5002/5004 = 56B EEF7A0 elements; 5023 = 40B EEF6E0 elements; 5010 = strings + struct + float; 5020 = int64 + string + int32 array) |
 | ProudC2S handshake schemas | ✔ fully verified — 64001-64019 |
 | EmergencyC2S handshake schemas | ✔ verified — 701-706 |
 | Wire framing (ProudNet HLA) | ❌ NOT VERIFIED — actual wire format is opaque |
@@ -750,8 +750,8 @@ The server MUST respond to PCM RMIs with acks and is allowed to push PCM message
 
 | RMI ID | Proxy method | Writer | Schema |
 |--------|--------------|--------|--------|
-| 5001 | sub_864130/864200 | sub_F29960 | int64 + N × 20B structs (sub_F0B570 each) |
-| 5002 | sub_8642D0/8643A0 | sub_F0DE80 | count + N × 40B structs (sub_F0DE30 each, 44B) |
+| 5001 | sub_864130/864200 | sub_F29960 | int64 + count + N × 40B structs (sub_F0B570 each, 40-byte OUTER element with embedded sub_EEF6E0 sub-elements) |
+| 5002 | sub_8642D0/8643A0 | sub_F0DE80 | count + N × 56B structs (sub_EEF7A0 each, 56B element) |
 | 5003 | sub_864470/864540 | (host only, no payload) | empty (host only) |
 | 5004 | sub_864610/8646E0 | sub_F0DE30 | count + N × 56B structs (sub_EEF7A0 each, 56B) |
 | 5005 | sub_8647B0/864880 | (host only, no payload) | empty (host only) |
@@ -763,7 +763,7 @@ The server MUST respond to PCM RMIs with acks and is allowed to push PCM message
 | 5020 | sub_866010/8660E0 | sub_F0E990 | string + int32 + count + int32-array + count + int32-array |
 | 5021 | sub_8661B0/866280 | sub_EF4B70 | (int64 + string?) |
 | 5022 | sub_866350/866420 | sub_EF4B90 | (int64 + int32 + int32) |
-| 5023 | sub_866.../... | sub_F0DED0 | count + N × 40B structs (sub_EF6E0) |
+| 5023 | sub_8664F0/8665C0 | sub_F0DED0 | count + N × 40B structs (sub_EEF6E0 each, 40B element) |
 | 5024 | sub_866.../... | (host only) | empty |
 | 5025-5096 | (various) | varies | mostly host only / empty |
 
