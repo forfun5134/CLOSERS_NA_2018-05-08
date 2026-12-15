@@ -1188,13 +1188,8 @@ Server-pushed ack only — no payload.
 
 ## Appendix P — CWC2CR 5002/5004/5023 element layouts (verified)
 
-### 5001 (sub_F29960) — 20B element
-```
-sub_EEAE10    // int64 (LE)            : 8 bytes
-sub_15AFA60   // count int32 (LE)      : 4 bytes
-N × sub_F0B570 (40-byte element? no — Int64 + 2×int32 + ... see Appendix G)
-Fixed: 12 bytes + N×20B
-```
+### 5001 (sub_F29960) — 40-byte element
+See Appendix P below (40-byte element with embedded sub_EEF6E0 list).
 
 ### 5002 (sub_F0DE80) — 56B element
 ```
@@ -1282,17 +1277,32 @@ sub_F01520     //
    Plus 2 extra fields (sub_EEAE10 (8B int64) + sub_EEABA0 (4B int32) + sub_EEAA00 (1B u8))
 ```
 
-### 5001 (sub_F29960) — 20B element
+### 5001 (sub_F29960) — 40-byte element
 
 ```
-sub_15AFA60 (count)
-N × sub_F0B570 (20-byte element)
-```
-sub_F0B570 (20-byte element):
-```
-sub_EEAE10    // int64          : 8 bytes (offset 0-7)
-sub_EEABA0    // int32          : 4 bytes (offset 8-11) — hmm, need to verify
-...
+sub_EEAE10 (count)            // int64 = a2[0] (outer header)
+sub_15AFA60                   // count int32 = (end - start) / 40
+N × sub_F0B570 (sub-result)
 ```
 
-See Appendix G for 5001 sub_F0B570 (20-byte element) details.
+sub_F0B570 (40-byte element — 20 unsigned __int16 = 40 bytes, stride in sub_F29960 = i += 20 in 16-bit pointer):
+```
+Byte  Type      Writer
+0-1   int16     sub_EEAAD0 (a2[0])
+2-5   int32     sub_EEAEE0 (COERCE_INT(*(a2+1)))  [reads int32 at base+2]
+4-7   int32     sub_EEAEE0 (COERCE_INT(*(a2+2)))  [reads int32 at base+4]
+6-9   int32     sub_EEAEE0 (COERCE_INT(*(a2+3)))  [reads int32 at base+6]
+4     u8        sub_EEA860 (*(a2+2))
+6     u8        sub_EEA930 (*(a2+3))
+32     u8       sub_EEA860 (*(a2+16))
+34     u8       sub_EEA860 (*(a2+17))
+18-19 int16     sub_863390 (a2[9])
+10-13 int32     start of EEF6E0 list (this is (*(a2+5)))
+12-15 int32     end of EEF6E0 list   (this is (*(a2+6)))
+72     u8       sub_EEAA00 (*(a2+36))
+
+Then (dynamic; N × 40-byte sub_EEF6E0 elements):
+```
+N × sub_EEF6E0 (40-byte element — see Appendix P 5023 for layout)
+```
+(Inner EEF6E0 list is the sub_5000 schema — 40B elements with sub_EEF6E0 inner layout.)
