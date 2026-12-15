@@ -865,3 +865,110 @@ For the Server:
 - CWC2CR handlers only **log + state-validate + forward** — actual game logic is client-side
 - Server-side: log incoming CWC2CR RMIs, return 1 (ack) — most rooms work server-side just by acking
 - CWC2CR 5001/5002/5004/5010/5020/5023 have complex schemas (see Appendix H)
+
+---
+
+## Appendix L — ProudNet HLA/TCP wire-level protocol
+
+### Wire-level framing (verified via ProudCFastSocket / CSocketImpl / WSASendTo)
+
+**Critical finding**: There is NO magic/header/framing layer above TCP visible in the source code. The CMessage payload (2B RMI ID + payload bytes) is sent as a raw byte stream via `WSASendTo`/`WSARecvFrom`/`WSASend`/`WSARecv`.
+
+### Send path (`Proud::CFastSocket::IssueSend`)
+
+```
+1. sub_15CFF50(this, &Proud::AddrPort::`vftable', a5, a6) — check send state
+2. WSASendTo(socket, buf, len, &NumberOfBytesSent, 0, &To, 16, completion_key, nullptr)
+3. Error handling: 997 → OK; 10004 → wait + retry; anything else → propagate error
+```
+
+`To` is the destination `sockaddr` structure (16 bytes) — set by `sub_15B17E0(&a4, &To)`.
+
+### Receive path (`Proud::CFastSocket::IssueRecv`)
+
+```
+1. WSARecv(socket, &Buffers, 1u, &NumberOfBytesReceived, &overlapped, completion_key, nullptr)
+2. Error handling (for WSARecvFrom):
+   - 997 → OK
+   - 10040, 10052, 10054 → ignore (packet loss OK)
+   - 10004 → retry
+   - anything else → propagate
+```
+
+### Connection setup
+
+From `sub_15D09E0` (`Proud::CFastSocket::ConnectEx`):
+
+```
+1. Resolve hostname → IP via inet_addr or gethostbyname
+2. sub_15D07A0: connect via ConnectEx (ConnectEX = newer WinSock API)
+   - If socket not bound → auto-bind + warn
+   - Set v14[0]=2 (SOCK_STREAM), v14[1]=port, htons
+   - On failure → return error code
+```
+
+### Critical HLA/TCP constraints
+
+- The HLA/TCP layer **always** sends to the server over TCP (`SOCK_STREAM`)
+- SendOptions.byte2 (1204) — used to select between unicast (broadcast) vs global
+- SendOptions.byte8 (1204 == 2,3,4) — priority level (validated by `sub_15A9740`)
+- SendOptions.byte11 (1208) — reserved
+- The vtable call from `sub_15A9F00` uses idx+20 (vtable offset) to send
+
+### CMessage to wire — final encoding (verified)
+
+```
+[2B int16 RMI ID] [payload bytes]
+```
+
+**Important**: The CMessage does NOT include a header/magic prepended by the ProudNet HLA/TCP layer in the ProudNet C library source. If the actual on-the-wire framing is added, it is done by:
+- CNetClientImpl::sub_15DF0E0 → `qmemcpy(a2, this + 337, 64)` (this copies 64 bytes from CNetClientImpl into the outgoing buffer; the first 64 bytes include RMI ID / priority / size)
+- This is the HLA/TCP layer's internal framing mechanism
+
+### What the ProudNet HLA/TCP layer does NOT do (from this binary)
+
+- It does NOT add a fixed magic number to each CMessage
+- It does NOT encrypt payloads (the `ProudC2S 64001-64019` handshake uses cleartext, hence the "WARN" log about TCP+handshake)
+- It does NOT add an outer-length header beyond the CMessage's internal `sub_15C9590` (total byte count)
+
+### Practical server-side implication
+
+**The server CAN read the raw byte stream and parse `[2B int16 RMI ID][payload]`** — this is the format the client sends after handshake. The 64-byte HLA/TCP internal framing (in sub_15DF0E0) is server-internal; since we have neither the CNetServer side code NOR the actual HLA/TCP layer code visible in the binary, the safest approach is:
+
+1. Accept incoming TCP connections
+2. Read incoming bytes
+3. Parse `[2B RMI ID][payload][padding]` — the framing is left as the client leaves it
+
+For the server to behave correctly with the client, it must also **send back**:
+- `[2B RMI ID][payload]` for each game-state response
+- Same for ProudC2S → ProudS2C handshake acks
+
+### ProudC2S handshake framing (64001–64019)
+
+ProudC2S Proxy sends use the same IRmiProxy::sub_15A9F00 → vtable idx +20 → HLA/TCP send path.
+The server-side `sub_15A9F00`-equivalent would be a different code path in `Proud::CNetServerImpl`, which is NOT in this binary.
+
+### SendOptions struct (verified sub_15A9780 / sub_15A97D0)
+
+```
+Offset  Value
+------  -----
++0      0    (init); +1 similar
++2      int32 (count, e.g., 1)
++3      dword_1D19430 (int)
++4      dword_1D19438 (int/uint)
++7      float 0.0 (unused)
++8      3    (priority — 2,3,4 valid)
++9      1    (reliable)
++11     0
++17     0 / byte from sub_15A97D0 args
++18     0
++40     1 (byte — set by sub_15A9780 init)
++48     1
++49     1
++64     0
++36     varied — SendDest/count, dword_1D19430 → '2'
++136/140 etc. — Reserved
+```
+
+**For server**: replicate the `sub_15A9780` init pattern when sending (use same SendOptions struct, priority range 2–3, reliable flag = 1).
