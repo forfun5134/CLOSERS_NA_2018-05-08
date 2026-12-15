@@ -60,19 +60,19 @@ Each RMI has 2 overloads (unicast `+ (char a2, int a3, ...)` and broadcast `+ (i
 
 | RMI | Proxy method (unicast) | Proxy method (bcast) |
 |-----|-----------------------|----------------------|
-| 64001 | sub_15E4F20 | sub_15E5000 |
-| 64002 | sub_15E52A0 | sub_15E53B0 |
-| 64003 | sub_15E5530 | sub_15E5590 |
-| 64004 | sub_15E5690 | sub_15E5720 |
+| 64001 | sub_15E7110 | sub_15E7200 |
+| 64002 | sub_15E7300 | sub_15E73F0 |
+| 64003 | sub_15E74E0 | sub_15E75B0 |
+| 64004 | sub_15E7680 | sub_15E7790 |
 | 64005 | sub_15E78B0 | sub_15E7A40 |
 | 64006 | sub_15EB3D0 | sub_15EB4D0 |
 | 64007 | sub_15E7BD0 | sub_15E7CA0 |
 | 64008 | sub_15E7D70 | sub_15E7E60 |
 | 64009 | sub_15E7F60 | sub_15E8050 |
 | 64010 | sub_15E8140 | sub_15E8220 |
-| 64011 | sub_15E8300 | sub_15E83B0 |
-| 64012 | sub_15E84C0 | sub_15E8570 |
-| 64013 | sub_15E86A0 | sub_15E8750 |
+| 64011 | sub_15E8300 | sub_15E83E0 |
+| 64012 | sub_15E84C0 | sub_15E85A0 |
+| 64013 | sub_15E8680 | sub_15E8760 |
 | 64014 | sub_15E8840 | sub_15E8920 |
 | 64015 | sub_15E8A10 | sub_15E8B00 |
 | 64016 | sub_15E8BF0 | sub_15E8CC0 |
