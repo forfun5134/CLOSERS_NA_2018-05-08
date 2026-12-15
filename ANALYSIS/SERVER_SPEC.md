@@ -695,6 +695,78 @@ For servers:
 
 ---
 
+## Appendix E2 — ProudS2C 63001–63019 handler map (client-side S2C dispatch)
+
+The client's `ProudS2C::Stub` (`sub_15E2CE0`) is a **single dispatcher** that receives every S2C message and dispatches on RMI ID via a `switch`. The 19 RMI handler stub methods (in `Proud::CNetClientImpl::S2CStub`) are all `return 0` — the actual dispatch lives in the single big switch body.
+
+### 19 default Stub methods (all return 0 — auto-ack)
+
+| RMI | Stub method | Args count |
+|-----|-------------|------------|
+| 63001 | sub_15D61D0 | 12 |
+| 63002 | sub_15D61E0 | 10 |
+| 63003 | sub_15D61F0 | 8 |
+| 63004 | sub_15D6200 | 5 |
+| 63005 | sub_15D6210 | 4 |
+| 63006 | sub_15D6220 | 4 |
+| 63007 | sub_15D6230 | 8 |
+| 63008 | sub_15D6240 | 3 |
+| 63009 | sub_15D6250 | 2 |
+| 63010 | sub_15D6260 | 2 |
+| 63011 | sub_15D6270 | 2 |
+| 63012 | sub_15D6280 | 3 |
+| 63013 | sub_15D6290 | 2 |
+| 63014 | sub_15D62A0 | 2 |
+| 63015 | sub_15D62B0 | 3 |
+| 63016 | sub_15D62C0 | 3 |
+| 63017 | sub_15D62D0 | 3 |
+| 63018 | sub_15D62E0 | 3 |
+| 63019 | sub_15D62F0 | 4 |
+
+### Per-case extraction (from sub_15E2CE0 dispatcher)
+
+Each case logs a unique log id then extracts the payload fields:
+
+| RMI | Extraction primitives |
+|-----|----------------------|
+| 63001 | int32 (×3 via sub_15AF1D0) + AddrPort (×3 via sub_854460/EDD940) + string (×3 via sub_EBA8D0) + UUID (sub_E8BF90/15D85B0) + byte (sub_EBA7E0) |
+| 63002 | int32 (×2 via sub_15AF1D0) + AddrPort (sub_854460/EDD940) + string (×3 via sub_EBA8D0) + UUID + byte (sub_EBA7E0) |
+| 63003 | int32 (sub_15AF1D0) + byte (sub_EBA7E0) + AddrPort (×4 via sub_15D8630) |
+| 63004 | int32 (sub_15AF1D0) + UUID + AddrPort (sub_15D8630) |
+| 63005 | int32 (sub_15AF1D0) + 4-byte-int (sub_15D8680) |
+| 63006 | int32 (×2 via sub_15AF1D0) |
+| 63007 | int32 (×2 via sub_15AF1D0) + AddrPort (×4 via sub_15D8630) |
+| 63008 | string (sub_EBA8D0) |
+| 63009 | (no fields extracted) |
+| 63010 | (no fields extracted) |
+| 63011 | (no fields extracted) |
+| 63012 | byte (sub_EBA7E0) |
+| 63013 | (no fields extracted) |
+| 63014 | (no fields extracted) |
+| 63015 | int32 (sub_15AF1D0) |
+| 63016 | int32 (sub_15AF1D0) |
+| 63017 | byte (sub_EBA7E0) |
+| 63018 | string (sub_15B5140) |
+| 63019 | byte (sub_EBA7E0) + string (sub_15B5140) |
+
+### Read primitives used by the dispatcher
+
+| Helper | Reads |
+|--------|-------|
+| sub_15AF1D0 | 1×4-byte int (with 8-byte alignment handling) |
+| sub_EBA7E0 | 1×byte |
+| sub_EBA8D0 | 1×int (4B) |
+| sub_15D8630 | AddrPort (4B IP + 2B port = 6B) |
+| sub_15D8680 | 1×int (4B) — used as 4-byte sentinel for string ends |
+| sub_15B5140 | 1×string (UTF-16LE, sub_15AFD50) |
+| sub_E8BF90 | UUID initialization |
+| sub_15D85B0 | UUID load from payload |
+| sub_854460 / sub_EDD940 | AddrPort load (4B IP + 2B port) |
+
+**Server side:** the 19 ProudS2C handlers are auto-ack — the server just needs to send a ProudS2C 63001-63019 frame with the matching payload schema and the client will switch-and-process it. The server does not need to know the payload contents — the client handles the deep work.
+
+---
+
 ## Appendix F — Verified HLA/TCP wire-level details
 
 ### Server connection lifecycle
