@@ -1,0 +1,474 @@
+# Closers Server-Side Specification — ProudC2S / S2C / EmergencyC2S / PCM
+
+This document captures the deep-dive findings for the **internal handshake** that occurs before any game-level RMI is sent. This is the most important reference for implementing the server.
+
+---
+
+## 1. Internal handshake (Proud library)
+
+### 1.1 What happens at connect
+
+When `CCWCNetLogin` connects, the client:
+1. Allocates `Proud::CNetClientImpl` (`sub_15DF5B0` for look-up; `sub_15DF230` for ctor)
+2. Calls `Connect(serverIP, serverPort)` → `Proud::CFastSocket::Connect` (`sub_15CF340`)
+3. Sends **ProudC2S 64001–64019** (client → server internal handshake)
+4. Server receives C2S → responds with **ProudS2C 63001–63019** (server → client internal handshake)
+5. After handshake, the client registers its game-level Stubs and the game logic takes over
+
+### 1.2 ProudC2S Proxy — verified schemas
+
+All 19 C2S RMIs are confirmed (2 overloads each: unicast `+ (char a2, int a3, ...)` and broadcast `+ (int a2, int a3, int a4, ...)`):
+
+| RMI ID | Bytes | Schema |
+|--------|-------|--------|
+| 64001 | 12 | int64 (double time/int64) + int32 (hostID) |
+| 64002 | 8 | int32 + uint32 (`EEAD40`) |
+| 64003 | 0 | (empty payload, handshake ack) |
+| 64004 | 13 | int32 + int32 + int32 + 1 byte |
+| 64005 | 26+ | int32 + int32 + 4 × (uint32 + int16) — 4 AddrPort triplets |
+| 64007 | 0 | (empty payload) |
+| 64008 | 4+ | 1 byte + string |
+| 64009 | 8+ | int32 + string |
+| 64010 | 4+ | string (empty other args) |
+| 64011 | 4 | int32 |
+| 64012 | 4 | int32 (broadcast variant — same) |
+| 64013 | 4+ | string |
+| 64014 | 8 | int64 (double-COERCE_UNSIGNED_INT64) |
+| 64015 | 8 | int32 + int32 |
+| 64016 | 0 | (empty payload) |
+| 64017 | 1 | 1 byte |
+| 64018 | 12 | int32 + int32 + int32 |
+| 64019 | 4 | int32 |
+
+### 1.3 ProudC2C Proxy (P2P, 4 RMIs)
+
+| RMI ID | Bytes | Schema |
+|--------|-------|--------|
+| 65001 | 0 | (empty payload) |
+| 65002 | 4 | int32 |
+| 65003 | 16 | int64 + int64 (double-coerced) |
+| 65004 | 24 | int64 + int64 + int32 + int64 (double-coerced) |
+
+### 1.4 ProudS2C (server → client)
+
+19 RMIs — 63001–63019 — all `return 0` (handlers return empty / auto-ack). The real work is in `CCWCNetGame`-side Stub handlers for PCG/PCM/CWC2CR. The internal S2C handshake is **not** game-visible.
+
+### 1.5 ProudC2C Stub (client receives P2P)
+
+8 handlers — 65001–65004 — default `return 0`.
+
+---
+
+## 2. EmergencyC2S — crash reporting
+
+`Proud::CEmergencyLogClient` (subclasses `EmergencyS2C::Stub`). Each *client → server emergency report* uses one of 6 RMIs (701–706). The emergency log client is created via `sub_1619D60` and is started by `sub_15F2780` (the connect thread).
+
+### 2.1 Payload schemas (verified from Proxy source)
+
+| ID | Schema | Proxy method |
+|----|--------|--------------|
+| 701 | `int64 + int32 + int32 + int32 + string + int32 + int32 + int32` | `sub_161A8F0` / `sub_161AA40` |
+| 702 | `sub_161A420` ×4 + int32 | `sub_161AB90` / `sub_161ACB0` |
+| 703 | see below | `sub_161ADD0` |
+| 704 | see below | `sub_161AF10` |
+| 705 | `int32 + int64 + string` | `sub_161B2A0` / `sub_161B3A0` |
+| 706 | `int32 + int32` | `sub_161B4A0` / `sub_161B590` |
+
+**701 detail** (`sub_161A420` is an 4B-write helper):
+```
+int64 (a4 lo+hi) + 4-byte int (sub_161A420(v11, *a5)) + int32 (a6) + int32 (a7) + string (a8) + int32 (a9) + int32 (a10) + int32 (a11)
+```
+
+**702 detail**:
+```
+sub_161A420 × 4 + int32 (a8)
+```
+
+**705 detail**:
+```
+int32 (a4) + int64 (a5 lo+hi) + string (a6)
+```
+
+**706 detail**:
+```
+int32 (a4) + int32 (a5)
+```
+
+Stub side: only `EmergencyS2C 751` (`sub_1619B50`) — handler sets `*(this+13) = 2` and returns 1 (ack).
+
+### 2.2 Emergency log client lifecycle
+
+Created in `sub_15F2780` (connect thread):
+```
+v3 = sub_1619D60(v1);             // EmergencyC2S ctor
+v12 = lpThreadParameter; v13 = v12[35]; v14 = v12[20];
+sub_859C10(&v10, lpThreadParameter + 35);  // copy
+sub_161A200(v3, v10, v11, v12);   // start connection + handshake
+while (sub_1619BB0(v3) != 3)      // wait for state==3 (connected)
+    sub_1619F90(v3);              // poll
+// cleanup:
+(*(*v3 + 24))(v3, 1);  // send disconnect
+```
+
+Note: `sub_1619BB0` reads `*(this+13)` — state values: 0=init, 1=connecting, 2=connected/ready, 3=done.
+
+---
+
+## 3. PCM (messenger) Proxy — verified schemas
+
+33 RMIs, all use the standard Proxy template. Payloads:
+
+| ID | Proxy method (unicast → broadcast) | Payload schema | Writer |
+|----|-----------------------------------|----------------|--------|
+| 6001 | sub_880440 / sub_880510 | `int64 + string` | `sub_EFBFC0` |
+| 6002 | sub_8805E0 / sub_8806B0 | `int32 + int32 array + string` | `sub_F14890` |
+| 6003 | sub_880780 / sub_880850 | `1 byte` | `sub_EFC030` |
+| 6004 | sub_880920 / sub_8809F0 | `string + string` | `sub_EDE8B0` |
+| 6005 | sub_880AC0 / sub_880B90 | `int32 + 1 byte + string` | `sub_EFC050` |
+| 6006 | sub_880C60 / sub_880D30 | `1 byte` | `sub_EFC0C0` |
+| 6007 | sub_880E00 / sub_880ED0 | `int32 + string` | `sub_EFC0E0` |
+| 6008 | sub_880FA0 / sub_881070 | `int32 + string + string` | (see below) |
+| 6009 | sub_881140 / sub_881210 | `int64 + string` | (see below) |
+| 6010 | sub_8812E0 / sub_8813B0 | 1 byte + ... | — |
+| 6011 | sub_881480 / sub_881550 | `int32 + string` | — |
+| 6012 | sub_881620 / sub_8816F0 | `int64 + string` | — |
+| 6013 | sub_8817C0 / sub_881890 | `int32 + string` | — |
+| 6014 | sub_881960 / sub_881A30 | `int64 + string` | — |
+| 6015 | sub_881B00 / sub_881BD0 | same | — |
+| 6016 | sub_881CA0 / sub_881D70 | `int32 + string` | — |
+| 6017 | sub_881E40 / sub_881F10 | `int64 + string` | — |
+| 6018 | sub_881FE0 / sub_8820B0 | `int32 + string` | — |
+| 6019 | sub_882180 / sub_882250 | `int64 + string` | — |
+| 6020 | sub_882320 / sub_8823F0 | `int32 + string` | — |
+| 6021 | sub_8824C0 / sub_882590 | `int64 + string` | — |
+| 6022 | sub_882660 / sub_882730 | `int32 + string` | — |
+| 6023 | sub_882800 / sub_8828D0 | `int64 + string` | — |
+| 6024 | sub_8829A0 / sub_882A70 | `int32 + string` | — |
+| 6025 | sub_882B40 / sub_882C10 | `int64 + string` | — |
+| 6026 | sub_882CE0 / sub_882DB0 | `int32 + string` | — |
+| 6027 | sub_882E80 / sub_882F50 | `int64 + string` | — |
+| 6028 | sub_883020 / sub_8830F0 | `int32 + string` | — |
+| 6029 | sub_8831C0 / sub_883290 | `int64 + string` | — |
+| 6030 | sub_883360 / sub_883430 | `int32 + string` | — |
+| 6031 | sub_883500 / sub_8835D0 | `int64 + string` | — |
+| 6032 | sub_8836A0 / sub_883770 | `int32 + string` | — |
+| 6033 | sub_883840 / sub_883910 | `int64 + string` | `sub_EFC960` |
+
+Key observation: even-indexed RMIs send `int64 + string`, odd-indexed send `int32 + string`. 6002 uses `sub_F14890` (int32 + array of structs + string); 6004 uses `sub_EDE8B0` (string + string); 6005 uses `sub_EFC050` (int32 + 1B + string); 6033 uses `sub_EFC960` (int64 + string).
+
+### 3.1 PCM Stub (client receives PCM)
+
+18/33 overrides in `CCWCNetGame` (6002, 6003, 6005, 6007, 6009, 6011, 6013, 6014, 6016, 6018, 6020, 6022, 6024, 6026, 6028, 6030, 6032, 6033). 0/33 in CCWCNetMessenger (no overrides — uses base return 0).
+
+The override handlers are internal game-logic functions (`CCWCNetGame::sub_830...`). They log then forward to game subsystems.
+
+---
+
+## 4. ProudC2C (P2P) — verified schemas
+
+| ID | Schema | Proxy method |
+|----|--------|--------------|
+| 65001 | empty | `sub_15E9320` / `sub_15E93F0` |
+| 65002 | int32 | `sub_15E94C0` / `sub_15E95A0` |
+| 65003 | int64 + double | `sub_15E9680` / `sub_15E9780` |
+| 65004 | int64 + int64 + int32 + double | `sub_15E9880` / `sub_15E99A0` |
+
+---
+
+## 5. CByteBuffer (the CMessage writer)
+
+### 5.1 Layout (in `_DWORD` units, `this` is `int*`)
+- `[0]` = 0 (set by sub_15AE120)
+- `[1]` = 0
+- `[2]` = 0 (used internally by sub_15AE3B0 / sub_15AD790 as "buffer capacity")
+- `[3]` = 0 (used by sub_8602F0 incremant write ptr)
+- `[4]` = 0 (current write pos)
+- `[5]` = 0 (max capacity, set by sub_15AE3B0)
+- `[24]` = 0 (external buffer flag)
+
+### 5.2 write primitives (ByteBuffer methods, all via `sub_841C50` + `sub_8602F0`)
+
+```
+sub_EEA860(buf, value)  → buf[4]++; buf[value] = byte
+sub_EEAA00(buf, value)  → same (used for uint8)
+sub_EEA930(buf, value)  → same (bool)
+sub_EEAAD0(buf, value)  → 2 bytes (int16)
+sub_863390(buf, ID)     → 2 bytes (int16) — RMI ID writer
+sub_EEABA0(buf, value)  → 4 bytes (int32)
+sub_EEAC70(buf, value)  → 4 bytes (int32)
+sub_EEAD40(buf, value)  → 4 bytes (float via COERCE_INT, double via EEAD40)
+sub_EEAEE0(buf, value)  → 4 bytes (float bits via COERCE_INT)
+sub_EEAE10(buf, lo, hi) → 8 bytes (int64)
+sub_EEAFB0(buf, lo, hi) → 8 bytes (double)
+sub_15AFA60(buf, count) → 4 bytes (int32) — array count
+sub_15AFC70(buf, str, N)
+  → 4 bytes (int32 = N) + 2×N bytes (UTF-16LE)
+```
+
+### 5.3 External buffer usage
+The Proxy wrapper uses `sub_15AE120` + `sub_15ADC20` — basically "0-init, then reserve 128 bytes".
+
+```
+sub_15AE3B0(buf, payload, 128);
+```
+→ `sub_15AE030(buf+2, payload, 128)` — allocates payload buffer or external.
+
+### 5.4 Receive side (`CInPacket`)
+
+- `sub_15AE460(bufptr, buf, size)` — read/bounds check
+- `sub_15AE620(buf)` — next position / end marker
+- `sub_15AD220(buf, exception)` — fallback when external buffer fails
+- `sub_15AE460` checks: `(*bufptr & 7) == 0` (8-byte alignment); if misalignment → `sub_15AA7B0(L"Cannot read from Null pointer...")`
+
+---
+
+## 6. Server-side implementation guide
+
+### 6.1 Stack
+- TypeScript 7.1 (next-gen TS with native backend) — TS itself
+- Bun 1.4.5 — runtime + TCP server
+- SQLite — persistence (users, rooms, game state, etc.)
+
+### 6.2 TCP server
+- Listen on `127.0.0.1:1231` (matches `LOGIN_ADDRESS.lad`)
+- Accept TCP connections (the ProudNet HLA/TCP layer)
+- Receive and dispatch ProudC2S RMIs (handshake)
+- Receive and dispatch game-level RMIs: PCG (2001-2890), PCM (6001-6033), PCL (9001-9030), CWC2CR (5001-5096), EmergencyC2S (701-706)
+
+### 6.3 ProudC2S handshake (64001-64019)
+- **64001** (double + int32) — exchange server boot/time
+- **64002** (int32 + uint32) — server ID
+- **64003** — ack
+- **64004** (3× int32 + 1B) — PCG related parameters
+- **64005** (2× int32 + 4× (uint32+int16)) — AddrPorts
+- **64007** — ack
+- **64008** (1B + string) — server version
+- **64009** (int32 + string) — server message
+- **64010** (string) — (server ack for that message)
+- **64011** (int32) — server room/session ID
+- **64012** (int32) — server map/room ID
+- **64013** (string) — server name
+- **64014** (int64) — handshake timestamp
+- **64015** (int32 + int32) — server flags
+- **64016** — ack
+- **64017** (1B) — server status (1 byte)
+- **64018** (int32 + int32 + int32) — 3-int handshake parameters
+- **64019** (int32) — ack
+
+### 6.4 Emergency emergency reporting
+Receivers get crash reports. Server can log to a file or SQLite.
+
+### 6.5 Game-level RMIs — server-side dispatch
+
+For each game-level Proxy overload received:
+1. Parse `int16 RMI ID` + payload
+2. Dispatch by ID range
+3. Handle PCG/PCM/PCL/CWC2CR/Emergency
+
+### 6.6 What the server must send back
+
+- **PCG 2001–2890** — same RMIs used by game state/notify (server-driven pushes)
+- **PCM 6001–6033** — messenger RMIs (server pushes to client)
+- **PCL 9001–9030** — login RMIs (server pushes after login OK)
+- **CWC2CR 5001–5096** — relay room RMIs
+- **ProudS2C 63001–63019** — handshake acks (always ack)
+- **EmergencyS2C 751** — crash ack
+
+### 6.7 Sending to the client
+- Use the same Proxy overloads (`(hostId, SendOptions*, payload)` for unicast; `(HostID[], count, SendOptions*, payload)` for broadcast)
+- The `SendOptions*` struct (80 bytes) must be filled with the same init values as the client
+
+---
+
+## 7. CByteBuffer read path (server receives)
+
+The server reads the RMI ID (2 bytes) and payload. Pseudo-code:
+
+```
+read int16 RMI ID
+read payload bytes (per-RMI schema)
+dispatch → game logic
+return response (if applicable) — server sends via the same Proxy overloads (but use Stub pattern on server side)
+```
+
+Server-side writes: to send back to the client, the server builds a CByteBuffer with the same shape and calls `Send(hostId, 1, sendOptions, payload, name, rmiId)`.
+
+---
+
+## 8. High-level wire framing
+
+ProudNet wraps the CMessage in a higher-level frame:
+- Header (4 bytes? — length prefix) — internal to ProudNet, not yet fully verified
+- CMessage = `[2B RMI ID] [payload]`
+- Reliability/priority header (the 4-byte CMessage header is not visible — it's internal to the ProudNet HLA/TCP layer)
+
+Server-side implementation can use a simple frame: `[4B int32 LE payload_length] [payload_bytes]` with whatever padding the client expects — **the critical unknown here is the exact frame size and reliability header.**
+
+For a first pass, **just send the CMessage** with RMI ID + payload prefix; if the client rejects, add the additional reliability/priority header bytes. Migration to a fully verified ProudNet server will require more reverse engineering of `sub_15C9F40` and the HLA/TCP layer.
+
+---
+
+## 9. Game state machine — server-side transitions
+
+From `sub_8307F0` (PCG 2001 handler) seen:
+- Valid states for PCG 2001 dispatch: {7, 4, 9, 8, 30, 32}
+- Server may only push PCG to client when state ∈ these values
+
+| State | Game flow |
+|-------|-----------|
+| 0 | Not initialized |
+| 2 | Logged in — PCL 9002 enabled |
+| 3 | Server select confirmed — PCL 9003/9004 enabled |
+| 4 | Server select confirmed (alternate) |
+| 7 | Unit create — PCL 9003/9004 enabled |
+| 9, 8, 30, 32 | Game/battle — PCG 2001 handler enabled |
+
+Server-side: when client reaches state 3 (or 4/7), server can push game-state-driven RMIs (PCG 2001+) to start battle flow.
+
+---
+
+## 10. PCM — messenger flow (server→client)
+
+`PCM 6001–6033` are pushed by the server to notify clients of messenger events (room gossip, team chat, etc.).
+
+PCM handlers in `CCWCNetGame` (18 overrides): for each RMI, the handler checks game state and forwards the message to the user.
+
+PCM handlers in `CCWCNetMessenger`: none. So the messenger uses `CCWCNetGame`-side handlers for PCM.
+
+---
+
+## 11. PCG — game-state flow (client↔server)
+
+PCG 2001–2890 is a game-state-driven flow. 19+ common handlers seen in CCWCNetGame ctor.
+
+The critical handler is `PCG 2001` (`sub_8307F0`) — validates game state, dispatches to `sub_7EA3E0` + `sub_7EA2D0`, logs 10656 GAME_STATE_ID.
+
+PCG 2002 (`sub_EF2660`) — receives int64 + 3× float.
+PCG 2004 (`sub_F2B100`) — receives float array + map + int64/int32.
+PCG 2008 (`sub_EF2820/EF2840`) — receives 1 byte.
+PCG 2012 (`sub_EF2860`) — receives int32 + int16.
+
+Most PCG handlers are state-checks + log-and-forward (game logic). The deeper meaning of each RMI is still not fully documented — this is a known limitation.
+
+---
+
+## 12. EmergencyS2C — server→client crash ack
+
+The server's emergency ack RMIs: only `EmergencyS2C 751`. The client sends a crash report to the server via EmergencyC2S 701-706, and the server responds with `EmergencyS2C 751` (ack with state 2).
+
+---
+
+## 13. ProudC2S/S2C handshake detail (state machine)
+
+`sub_1619F90` — called in a loop while `(*(**(this+24)+68))(*(this+24), 0)` returns nonzero. State machine:
+
+```
+v13 = 0  // init
+while (sub_1619BB0(v3) != 3)
+    sub_1619F90(v3);   // poll
+```
+
+When state == 3 → handshake complete, proceed.
+
+Other interesting state-machine context — from `sub_15F2780`:
+
+```
+v3 = sub_1619D60(v1);
+...
+while (sub_1619BB0(v3) != 3)
+    sub_1619F90(v3);
+(*(*v3 + 24))(v3, 1);
+```
+
+State 3 = "connected/ready" — exact semantics to verify by tracing further.
+
+---
+
+## Appendix A — Wire-level CByteBuffer internals
+
+After ProudC2S/S2C/PCM Proxy writes to a `CByteBuffer` (sub_15AE120 + sub_15ADC20), the Proxy calls the IRmiProxy's vtable method at `+12` (idx3). That vtable method (`Proud::IRmiProxy::sub_15A9F00`) does the following:
+
+```
+sub_15A9740(a4)             // checks: if *(a4+9)==0, then a4[8] ∈ {2,3,4}
+sub_15AE120(v24)            // init outgoing CMessage struct (empty)
+sub_15AE3B0(v24, v26, 128)  // reserve 128 bytes external buffer
+sub_EEA930(v24, 1)          // write 1 byte (bool — likely "reliable flag")
+sub_15C9400(v27)            // init v27: v27[400]=v27 (self), v27[401]=0 (count), v27[402]=200 (capacity)
+sub_15C9930(v28, v24)       // copies v24 into v28 (concat inside v28's internal chunks)
+sub_15A9DB0(v27, v28)       // copies v28 into v27
+sub_15C94D0(v28)            // release v28
+sub_15C9930(v28, a5)        // copy Proxy-written payload (a5) into v28
+sub_15A9DB0(v27, v28)       // copy into v27
+sub_15C94D0(v28)            // release
+v10 = *(this + 1);          // CNetClientImpl
+v11 = *v10;                 // vftable
+v12 = sub_15A9910(v23, a4)  // copy SendOptions into internal representation
+v18 = (*(v11 + 20))(v10, v27, v12, v17, a3, &v19)
+                          // vftable call at offset +20 (idx5) — sends the message
+```
+
+### Internal CMessage / CByteBuffer chunk layout
+`v27` is a "CByteBuffer" that grows by adding 8-byte chunks:
+- `v27[400]` = self-pointer (used as anchor for sub_15C9350)
+- `v27[401]` = chunk count
+- `v27[402]` = max chunk capacity (200)
+
+Each chunk at `v27 + 8*N` (N = 0..count-1):
+- `v27[8*N+0]` = pointer (or buffer data)
+- `v27[8*N+1]` = size
+
+The `sub_15C9350` writes `*(v3 + 8*a2) = *a3` and `*(v3 + 8*a2 + 4) = a3[1]` — so each chunk holds 2 dwords. The `sub_15C9A50` / `sub_15C9E70` readers reconstruct the full byte stream by walking chunks.
+
+### Wire frame (the answer to "What does the client actually send?")
+`sub_15C9590(v27)` computes the total byte length of the message:
+- reads count = v27[401]
+- for count >= 2, sums (v27[24 + 4 * (count-2)/2 ...]) — first-half of each chunk pair
+- Final `v9 = *(v27[400] + 8 * v2 + 4)` if v2 = 2*v6 (rounded) < count
+
+This returns the message length in bytes. The actual framing (reliability header, RMI ID wrapper) is produced by the vtable method (e.g. `sub_15A9720` or whatever HLA/TCP layer) and is not further documented — it is the ProudNet library's internal detail.
+
+**For the server, the safest assumption is: the on-wire message is the bytes from CMessage — 2-byte RMI ID followed by the schema-described payload. The ProudNet reliability header adds an internal envelope that the client adds but the server must mirror.**
+
+---
+
+## Appendix B — Server's handshake targets (ProudC2S 64001–64019)
+
+The actual ProudNet library's CNetClientImpl vtable at offset +0 calls into `sub_15DF030`/`sub_15DF0E0` — the server should respond to these internal handshake RMIs:
+
+- **64001–64019** — client→server handshake — all are INFO/ack RMIs
+- The server's PRIMARY purpose is to answer handshake acks (return 0 = OK)
+- The client will then transition to game-level RMIs
+
+For EmergencyC2S:
+- **701/702/703/704/705/706** — crash reports — server should log and return ack (sub_1619B50 returns 1; that's the client-side "OK" semantics)
+
+### Game-level RMIs — what the server receives
+
+For PCG 2001–2890 + PCM 6001–6033 + PCL 9001–9030 + CWC2CR 5001–5096:
+- Send from client → server game events
+- Dispatch on `rmiId` range
+- PCG handlers in `CCWCNetGame` are state-checks + log + forward to game logic
+- PCL handlers validate game state before allowing login/connect actions
+- PCM handlers: server → client pushes (already verified)
+- CWC2CR handlers in `CCWCNetRelay` validate room join state
+
+**Critical for the server**: PCG 2001–2890 — the exact semantics of 100% of PCG RMIs have NOT been fully documented. Only PCG 2001/2002/2004/2008/2012 are understood. The other 880 PCG RMIs are undocumented. This is the top priority for further reverse engineering.
+
+---
+
+## Appendix C — Stability verification results
+
+- XOREncrypt driver confirmed (mode 0 → scratch TLS, mode 1 → frees)
+- CByteBuffer writer confirmed (8-byte chunk layout, sub_15C9350)
+- IRmiProxy vtable at +12 confirmed as Send (called via `(*(*this + 12))(this, &host, 1, opts, payload, name, ID)`)
+- SendOptions struct confirmed: 80 bytes (`sub_15A9780` initializes `+40=1, +48=1, +49=1, +0=0, +1=0, +8=3, +9=1, +2=0, +17=0, +18=0, +64=0, +4=dword_1D19438, +3=dword_1D19430, +11=0`)
+- CByteBuffer write pattern: 2 bytes (int16 RMI ID) + payload (per-RMI schema)
+- CMessage read = [2B RMI ID] + payload (no additional header visible)
+
+Unknown (and requiring further work):
+- The exact reliability/priority frame added by ProudNet HLA layer
+- PCG 2001–2890 (880 RMIs) — semantics
+- PCM 6002/6004/6005/6008/6009-... deep semantics
+- DAT/CMF per-type contents
+- CLIENT_CODE.LUA key
+- PCG handler state-specific logic beyond PCG 2001
