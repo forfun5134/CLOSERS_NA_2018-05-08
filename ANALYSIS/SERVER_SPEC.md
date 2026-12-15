@@ -741,7 +741,7 @@ For the server, implementing **simple TCP** (port 1231) with the CByteBuffer pay
 | PCM Stub schema table | ✔ partially verified — 6001-6033 |
 | PCM handler pattern | ✔ verified (18 overrides; 0/33 in messenger) |
 | CWC2CR schema table | ✔ verified (5001 = int64 + count + N×40B outer element using nested EEF6E0; 5002/5004 = count + N×56B element (EEF7A0), identical; 5023 = count + N×40B element (EEF6E0); 5010 = string1 + string2 + F31440 (struct list, 96-byte elements) + int32 (COERCE_INT); 5020 = string + int32 + count1 + N×int32 + count2 + M×int32) |
-| ProudC2S handshake schemas | ✔ fully verified — 64001-64019 (wire format: 2-byte RMI ID + schema payload; no outer header) |
+| ProudC2S handshake schemas | ✔ fully verified — 64001-64019 (all 19 RMIs, 2 overloads each = 38 Proxy methods; schemas + Proxy methods documented in Appendix A) |
 | EmergencyC2S handshake schemas | ✔ verified — 701-706 |
 | Wire framing (ProudNet HLA) | ✔ verified — no outer magic header; CMessage = [2B RMI ID][payload]; SendOptions = byte-typed buffer (≥65B); WSASendTo via vtable idx+20; sub_169BAF0 dispatches UDP fragmentation |
 | PCG 2001-2890 handler semantics | 🟡 104/890 overrides fully mapped (log id + state validation + sub-manager forward pattern); remaining handlers default to return 0; 8 empty-payload host-only RMIs (2003/2075/2199/2207/2208/2388/2390/2495) use Stub::sub_* default |
