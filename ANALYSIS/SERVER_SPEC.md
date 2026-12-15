@@ -812,7 +812,7 @@ For the server, implementing **simple TCP** (port 1231) with the CByteBuffer pay
 | PCL handler pattern | ✔ fully verified — log + state check + sub-manager call |
 | PCM Stub schema table | ✔ fully verified — all 33 RMIs (6001–6033) with exact field layouts (see Appendix G), including sub_EFBE30 for 6016 |
 | PCM handler pattern | ✔ verified (18 overrides; 0/33 in messenger) |
-| CWC2CR schema table | ✔ verified — 5001 = int64 + count + N×40B outer element using nested EEF6E0; 5002/5004 = count + N×56B element (EEF7A0), identical; 5003 = int64 + 17 int32 + 3 u8 (79 bytes); 5005 = int64 + 3× int32 (20B); 5006 = int64 + 1 u8 (9B); 5007/5008 = 1× int32 (4B); 5009 = int64 + int32 (12B); 5010 = string1 + string2 + F31440 (struct list, 96-byte elements) + int32 (COERCE_INT); 5011/5012/5013 = 1× u8 (1B); 5014 = 1× int32 (4B); 5015 = 1× int64 (8B); 5018 = 1× int32 (4B); 5019 = 1× u8 (1B); 5020 = string + int32 + count1 + N×int32 + count2 + M×int32; 5021 = 1× int32 (4B); 5022 = int64 + int32 (12B); 5023 = count + N×40B element (EEF6E0)) |
+| CWC2CR schema table | ✔ verified — 5001 = int64 + count + N×40B outer element using nested EEF6E0; 5002/5004 = count + N×56B element (EEF7A0), identical; 5003 = int64 + 16 int32 + 3 u8 (75 bytes); 5005 = int64 + 3× int32 (20B); 5006 = int64 + 1 u8 (9B); 5007/5008 = 1× int32 (4B); 5009 = int64 + int32 (12B); 5010 = string1 + string2 + F31440 (struct list, 96-byte elements) + int32 (COERCE_INT); 5011/5012/5013 = 1× u8 (1B); 5014 = 1× int32 (4B); 5015 = 1× int64 (8B); 5018 = 1× int32 (4B); 5019 = 1× u8 (1B); 5020 = string + int32 + count1 + N×int32 + count2 + M×int32; 5021 = 1× int32 (4B); 5022 = int64 + int32 (12B); 5023 = count + N×40B element (EEF6E0)) |
 | ProudC2S handshake schemas | ✔ fully verified — 64001-64019 (all 19 RMIs, 2 overloads each = 38 Proxy methods; schemas + Proxy methods documented in Appendix A) |
 | ProudC2S handshake frame order | ✗ NOT verifiable statically — the 19 ProudC2S Proxy methods are only invoked via the IRmiProxy vtable (`sub_15A9F00`) which is driven by the C# client; the 19 RMIs are NOT called from binary code. Documented as "handshake initiated via IRmiProxy" only |
 | ProudS2C schemas | ✔ fully verified — 63001-63019 (19 handlers all auto-ack return 0; dispatcher sub_15E2CE0 switch; extraction primitives mapped — Appendix E2) |
@@ -897,7 +897,7 @@ The server MUST respond to PCM RMIs with acks and is allowed to push PCM message
 |--------|--------------|--------|--------|
 | 5001 | sub_864130/864200 | sub_F29960 | int64 + count + N × 40B structs (sub_F0B570 each, 40-byte OUTER element with embedded sub_EEF6E0 sub-elements) |
 | 5002 | sub_8642D0/8643A0 | sub_F0DE80 | count + N × 56B structs (sub_EEF7A0 each, 56B element) |
-| 5003 | sub_864470/864540 | sub_EF26B0 | int64 (8B) + 17×int32 (LE) + 3×u8 (LE packing) = 79 bytes (fixed) |
+| 5003 | sub_864470/864540 | sub_EF26B0 | int64 (8B) + 16×int32 (LE) + 3×u8 (LE packing) = 75 bytes (fixed) |
 | 5004 | sub_864610/8646E0 | sub_F0DE30 | count + N × 56B structs (sub_EEF7A0 each, 56B) |
 | 5005 | sub_8647B0/864880 | sub_EF2660 | int64 (LE) + 3×int32 (LE) = 20 bytes |
 | 5006 | sub_864950/864A20 | sub_EF2610 | int64 (LE) + 1 u8 = 9 bytes |
@@ -1541,9 +1541,9 @@ N × sub_EEF7A0 (56-byte element)  [same as 5002]
 ```
 sub_863390(5003)
 sub_EF26B0(v8, a5)
-  [8B int64 (LE) + 17×int32 (LE) + 3×u8 (packed LE)]
-End-frame: 8 + 68 + 3 = 79 bytes
-Fixed wire: 4 + 79 + 2 bytes = 85 bytes (2-byte int16 marker + 79-byte payload)
+  [8B int64 (LE) + 16×int32 (LE) + 3×u8 (packed LE)]
+End-frame: 8 + 64 + 3 = 75 bytes
+Fixed wire: 2 + 75 = 77 bytes (2-byte int16 marker + 75-byte payload)
 ```
 
 ### 5023 (sub_F0DED0) — 40B element
