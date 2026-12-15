@@ -25,24 +25,43 @@ Total DAT dir is **5.7 GB**.
 
 `HEADER.CMF` is a **zlib stream** (header bytes `789c…`). Decompression yields `UNC_HEADER.CMF` (39,516,372 bytes).
 
-Structure of the uncompressed `UNC_HEADER.CMF` (verified via Python):
-- **Offset 0**: 4-byte int32 LE = **34139** (file count)
-- **Offset 4**: 0x68 (104) byte **magic record** — `COMBINE FILE ver. 1.0` (UTF-16LE) + `\xfe` padding. This is the same magic written into every DAT*.CMF.
-- **Offset 4+0x68**: variable-length UTF-16LE records
+Structure of the uncompressed `UNC_HEADER.CMF` (verified via Python + binary analysis):
 
-Per-record sub-structure (from `sub_1252320` load loop):
-- Read 4 bytes = count (N)
-- For each N:
-  - Read **0x68 = 104 bytes** header record (`v44`) — magic string `COMBINE FILE ver. 1.0`
-  - `sub_1242E40` parses it
-  - If count == 0 → finish
-  - Else for each sub-record:
-    - Read **0x210 = 528** bytes (`v39`) — UTF-16LE filename record
-    - `sub_13A6700` / `sub_407500` upper-cases the filename
-    - Parse into (filename, CRC32?) table (`v46`/`v47`/`v48`/`v49`/`v50`)
-- CRC verification via `sub_1254DE0` — log id 30188 "CRC Changed!! %s" when mismatch
+**Top-level layout:**
+- **Offset 0**: 4-byte int32 LE = **34139** (Buffer count — total file count across all DAT*.CMF)
+- **Offset 4**: variable sequence of **Buffer records**, each:
+  - 104 bytes (0x68) **magic record** — UTF-16LE `COMBINE FILE ver. 1.0` (46 bytes) + padding (`\xfe\xfe\xfe...`) + 4-byte sub-magic at offset 25
+  - **N × 528-byte filename records** (N = count from sub_1242E40 decrypt — typically 1-3 per buffer):
+    - `0x210` (528) byte block (`v39`) — UTF-16LE filename record (upper-cased by sub_13A6700)
+    - Sub-records 0x210 bytes are filled with filename + CRC32 bytes interleaved
+  - 4-byte int32 = **v49** (first count? — magic-record's sub-decrypted count)
+  - 4-byte int32 = **v50** (second count? — passed to sub_124E5B0 as the second record)
+  - `sub_124E5B0(v37, &v50, v44)` constructs a 132-byte new record from v44 + v50:
+    - `*a1 = *a2` (4 bytes — count)
+    - `qmemcpy(a1 + 4, a3, 104)` (104 bytes — magic record)
+    - `sub_1248FC0(a1 + 108, a3 + 104)` (16 bytes — sub-record parser)
+    - `*(a1 + 124) = *(a3 + 120)` (4 bytes)
+    - `*(a1 + 128) = *(a3 + 124)` (4 bytes)
+- `sub_124ED50` wraps the new record into a 0x94-byte (148) entry with v3[1]=thisv[1], v3[2]=thisv[1], v5[...] (see `sub_1248FC0`)
+- `sub_1251740` registers the entry into the asset table (`a1 + 100`)
 
-Each 528-byte record holds one filename + 0x210 (528) bytes total. The filename is upper-cased UTF-16LE.
+Per-Buffer sub-structure detail (from `sub_1252320` load loop):
+- Read 4 bytes (Buffer count) — **34139** (1 buffer per DAT*.CMF, with multiple filename records inside)
+- For each buffer:
+  - Read 104-byte magic record → `sub_1242E40` decrypts at offset 25 (XOR via `sub_501B10` key `dword_1D2E058`) → returns N (count of sub-records in this buffer)
+  - If N == 0 → finish that buffer
+  - For each sub-record:
+    - Read 528 bytes → `sub_13A6700` upper-cases the filename
+    - Filename stored into (filename → CRC32) table (`v46`/`v47`/`v48`/`v49`/`v50`)
+  - Read 4 bytes (v49) + 4 bytes (v50) → `sub_124E5B0` constructs new record
+  - `sub_124ED50` wraps + `sub_1251740` registers
+
+DAT*.CMF (`DAT/DAT0/DAT0.CMF` etc.) — each is a self-contained 132-byte header + N×528-byte sub-records:
+- Magic record = same `COMBINE FILE ver. 1.0` (UTF-16LE, 104 bytes) — DAT0.CMF starts at offset 0 (not offset 4 like UNC_HEADER.CMF)
+- 1 record per file entry: each record is **528 bytes** (0x210) — filename + CRC32
+- DAT0.CMF size = 34,562 bytes (34046 bytes of filename records + 104-byte magic + 12 bytes — close to 65 * 528 + 132 = 34,473; actual 34,562 suggests 65-66 sub-records)
+
+CRC verification via `sub_1254DE0` — log id 30188 "CRC Changed!! %s" when mismatch.
 
 ## 3. SCRIPT_PACK.LUA format
 
