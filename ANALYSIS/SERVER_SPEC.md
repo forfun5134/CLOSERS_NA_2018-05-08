@@ -957,7 +957,27 @@ ProudC2C::Stub has **4 handler methods** (sub_15D6060 / sub_15D6070 / sub_15D608
 | 2008 | sub_884540/... | sub_EF2820 | 1 byte (sub_EEA860) |
 | 2009 | sub_8846E0/... | sub_EF2840 | 1 byte (sub_EEA860) |
 | 2012 | sub_884BC0/... | sub_EF2860 | int32 (sub_EEABA0) + int16 (sub_863390) |
-| 2013 | sub_884D60/... | sub_F0DF20 | int32 + sub_F0A6A0 (complex struct: int64 + 4 int32 + 1u16 + 1u16 + 1u8 + 1u8 + double + 1u8 + 1 string + ... ) + int32 + 1u8 (sub_EEAA00) |
+| 2013 | sub_884D60/... | sub_F0DF20 | int32 + sub_F0A6A0 (complex struct) + int32 + 1 u8 (sub_EEAA00). Verified inner layout (`sub_F0A6A0` at offset +8):
+```
+sub_EEAE10(a1, *a2, *(a2 + 4));                                  // int64 (LE) — 8 bytes
+sub_EEABA0(a1, *(a2 + 8));                                        // int32 (LE)
+sub_EEAA00(a1, *(a2 + 12));                                        // u8
+sub_863390(a1, *(a2 + 14));                                        // int16 (LE)
+sub_EEAA00(a1, *(a2 + 16));                                        // u8
+sub_EEAA00(a1, *(a2 + 17));                                        // u8
+sub_EEA860(a1, *(a2 + 18));                                        // u8
+sub_EEA860(a1, *(a2 + 19));                                        // u8
+sub_EEAA00(a1, *(a2 + 20));                                        // u8
+sub_EEAA00(a1, *(a2 + 21));                                        // u8
+sub_EEAFB0(a1, COERCE_UNSIGNED_INT64(*(a2 + 24)), HIDWORD(...));    // int64 (LE) — 8 bytes
+sub_EEA860(a1, *(a2 + 32));                                        // u8
+sub_15AFA60(a1, ((*(a2 + 40) - *(a2 + 36)) >> 2));                  // count (LE) for int32-array
+for ( i = *(a2 + 36); i != *(a2 + 40); ++i )
+  sub_EEABA0(a1, *i);                                                // int32 (LE)
+sub_EFF6A0(a1, (a2 + 52));                                          // count (LE) for 4-byte element pairs:
+                                                                    //   for each 4-byte element: 1 u8 + int16 (LE)
+```
+Fixed: 4B int32 + 8B int64 + 4B int32 + 1B + 2B + 6B + 8B + 1B + 4B(count) + 4N int32 + 4B(count) + 3M bytes (where M = (end-start)/4) + 4B int32 + 1B u8 |
 | 2014 | sub_884F00/... | sub_EF2890 | 1 byte (int16 — see sub_863390) |
 | 2020s | ... | ... | see ANALYSIS/PCG_WRITER_MAP.tsv |
 
