@@ -978,28 +978,76 @@ For the server to behave correctly with the client, it must also **send back**:
 ProudC2S Proxy sends use the same IRmiProxy::sub_15A9F00 → vtable idx +20 → HLA/TCP send path.
 The server-side `sub_15A9F00`-equivalent would be a different code path in `Proud::CNetServerImpl`, which is NOT in this binary.
 
-### SendOptions struct (verified sub_15A9780 / sub_15A97D0)
+### SendOptions struct (verified sub_15A9780 / sub_15A97D0 / sub_15A9910)
 
 ```
-Offset  Value
-------  -----
-+0      0    (init); +1 similar
-+2      int32 (count, e.g., 1)
-+3      dword_1D19430 (int)
-+4      dword_1D19438 (int/uint)
-+7      float 0.0 (unused)
-+8      3    (priority — 2,3,4 valid)
-+9      1    (reliable)
-+11     0
-+17     0 / byte from sub_15A97D0 args
-+18     0
-+40     1 (byte — set by sub_15A9780 init)
-+48     1
-+49     1
-+64     0
-+36     varied — SendDest/count, dword_1D19430 → '2'
-+136/140 etc. — Reserved
+Byte offset  Value (from sub_15A9780 / sub_15A97D0)
+----------  -----
+0           0
+1           0
+2           0
+3           int32 = dword_1D19430 (or byte 4 = dword_1D19438)
+4           int32 = dword_1D19438 (sub_15A97D0)
+7           0 (overwrites float 0.0)
+8           3    (priority — 2,3,4 valid)
+9           1    (reliable)
+11          0
+17          0    (sub_15A97D0: a5 caller-supplied)
+18          0
+40          1
+48          1
+49          1
+64          0
 ```
+
+Validate `sub_15A9740(SendOptions*)`:
+- If int at index 9 (byte offset 36) == 0:
+  - then int at index 8 (byte offset 32) must be ∈ [2,4], else throw
+- Else (int at index 9 != 0): no priority-range check
+
+Init `sub_15A9780` (no args, init):
+- bytes 0,1,2 = 0
+- bytes 3-6 = int32 = dword_1D19430 (per sub_15A9780)
+- byte 7 = 0 (overwrites float 0.0)
+- byte 8 = 3 (priority)
+- byte 9 = 1 (reliable)
+- byte 11 = 0
+- byte 17 = 0
+- byte 18 = 0
+- byte 40 = 1
+- byte 48 = 1
+- byte 49 = 1
+- byte 64 = 0
+
+Init `sub_15A97D0(SendOptions*, a2, a3, a4, a5)` (priority arg, reliable arg, value, dest):
+- byte 8 = a2 (priority)
+- byte 9 = a3 (reliable)
+- byte 2 = a4
+- byte 17 = a5
+- bytes 40=1, 48=1, 49=1 (defaults)
+- byte 0 = 0, byte 1 = 0
+- bytes 3-6 = int32 dword_1D19430
+- byte 7 = 0 (overwritten)
+- byte 11 = 0
+- byte 18 = 0
+- byte 64 = 0
+
+Internal struct used by sub_15A9910 (copy `a4` → `v12`):
+- v12[0]   = a4[36] (byte 144)
+- v12[1]   = a4[8]  (byte 32)
+- v12[2]   = a4[12] (byte 48)
+- v12[3]   = a4[16] (byte 64)
+- v12[4]   = a4[24] (byte 96)
+- v12[5]   = a4[28] (byte 112)
+- v12[6]   = a4[32] (byte 128) → later REWRITTEN to = a4[56] (byte 224)
+- v12[37]  = a4[40] (byte 160)
+- v12[36]  = a4[48] (byte 192)
+- v12[38]  = a4[49] (byte 196)
+- v12[7]   = a4[68] (byte 272)
+- v12[10]  = -1
+- v12[57]  = a4[64] (byte 256)
+- v12[56]  = byte_1D1943D (global char)
+- v12[8]   = a4[72] (byte 288)
 
 **For server**: replicate the `sub_15A9780` init pattern when sending (use same SendOptions struct, priority range 2–3, reliable flag = 1).
 
