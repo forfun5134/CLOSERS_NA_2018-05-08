@@ -83,12 +83,12 @@ Each RMI has 2 Proxy overloads (unicast + broadcast) and 1 Stub handler.
 
 ## What is NOT fully verified (honest limitations)
 
-- **PCG handler semantics for 519 CCWCNetGame overrides** — only PCG 2001/2002/2004/2008/2012 are deep-verified. The 890 schema writers are confirmed, but the game logic invoked by each handler is not catalogued. Server-side this is acceptable: PCG handlers only validate state and forward to game subsystems — the server can log + ack without deep processing.
-- **ProudS2C deep payload semantics** — 19 S2C handlers in sub_15E2CE0 dispatch by RMI ID; extraction primitives (sub_15AF1D0, sub_EBA7E0, sub_EBA8D0, sub_15D8630, sub_15D8680, sub_15B5140, sub_854460/EDD940) mapped; game logic not catalogued. Client auto-acks all 19 (default return 0).
-- **ProudNet UDP fragmentation internals** — fragment chain assembly (sub_16ADBC0) not fully decoded. Server can accept TCP and parse [2B RMI ID][payload] directly without fragmentation support for the initial server.
-- **ProudC2S handshake exact frame ordering** — confirmed existence; exact per-RMI wire frames within the handshake not fully enumerated (see Appendix M).
-- **Full CLIENT_CODE.LUA decryption** — XOR+NKSeed algorithm is documented at the level of "call X then Y" but the 32-byte cipher block internals are not fully decoded. Key dword_1D2E048 not located.
-- **DAT/CMF per-type record contents** — container format + CRC32 verified; per-type payload contents not decoded.
+- **PCG handler semantics for 519 CCWCNetGame overrides** — 104 of 519 documented (pattern: log + state check + manager forward; see RMI_CATALOG.md). The 890 schema writers are confirmed, but the game logic invoked by each remaining handler is not catalogued. Server-side this is acceptable: PCG handlers only validate state and forward to game subsystems — the server can log + ack without deep processing. Empty-payload host-only RMIs (2003/2075/2199/2207/2208/2388/2390/2495) confirmed.
+- **ProudS2C deep payload semantics** — 19 S2C handlers in sub_15E2CE0 dispatch by RMI ID; extraction primitives (sub_15AF1D0, sub_EBA7E0, sub_EBA8D0, sub_15D8630, sub_15D8680, sub_15B5140, sub_854460/EDD940) mapped; all 19 auto-ack `return 0`; no per-RMI game logic on client receive (Appendix E2).
+- **ProudNet UDP fragmentation internals** — fragment chain assembly (sub_169BAF0) documented at the call-site level (messages > 50 bytes split via sub_16ADBC0 into sub-fragments + sub_169AA90 send). Sub-fragment descriptor format not decoded. Server can accept TCP and parse [2B RMI ID][payload] directly without fragmentation support for the initial server.
+- **ProudC2S handshake exact frame ordering** — confirmed existence; 19 RMIs NOT called from binary code (Proxy methods only invoked via IRmiProxy vtable driven by the C# client). Per-RMI wire frame order NOT verifiable statically (see Appendix M).
+- **Full CLIENT_CODE.LUA decryption** — NKSeed internals documented (block layout: 32-byte blocks, per-block 16-byte output, trailing 16-byte tag; key is hardcoded — decompiled as `unk_1D0FC0C`/`unk_1D0FC1C` and NOT resolvable in the binary). Decryption cannot be reconstructed without executing the binary (see ASSET_FORMATS.md §5).
+- **DAT/CMF per-type record contents** — container format + CRC32 + magic-record + filename-record structure verified (ASSET_FORMATS.md §2); per-type payload contents not decoded. UNC_HEADER.CMF sub-decrypt-at-offset-25 is XOR via `dword_1D2E058`; symmetric reverse verify requires the same path.
 
 ## Next steps
 
